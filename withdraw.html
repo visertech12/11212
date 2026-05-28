@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Withdraw - Select Coin</title>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<body>
+
+    <div id="app-container">
+        <!-- Header -->
+        <header class="header" style="justify-content: space-between;">
+            <div style="display: flex; align-items: center; gap: 16px;">
+                <i class="ri-arrow-left-line" style="font-size: 24px; cursor: pointer; color: var(--text-primary);"
+                    onclick="history.back()"></i>
+                <span style="font-size: 18px; font-weight: 600; color: var(--text-primary);">Select coin</span>
+            </div>
+            <div style="display: flex; gap: 16px; font-size: 20px; color: var(--text-primary);">
+                <i class="ri-history-line"></i>
+            </div>
+        </header>
+
+        <!-- Tabs -->
+        <div style="padding: 0 16px;">
+            <div style="display: flex; gap: 20px; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                <div
+                    style="padding: 10px 0; font-size: 16px; font-weight: 600; color: var(--text-primary); border-bottom: 2px solid var(--text-primary);">
+                    Crypto</div>
+                <div style="padding: 10px 0; font-size: 16px; font-weight: 500; color: var(--text-secondary);">Fiat
+                </div>
+            </div>
+        </div>
+
+        <!-- Search -->
+        <div style="padding: 16px;">
+            <div class="search-bar" style="background: var(--search-bg);">
+                <i class="ri-search-line"></i>
+                <input type="text" placeholder="Search">
+            </div>
+        </div>
+
+        <div id="content-scroll">
+
+            <!-- List Header -->
+            <div
+                style="display: flex; justify-content: space-between; padding: 0 16px 12px; font-size: 12px; color: var(--text-secondary);">
+                <span>Available to withdraw</span>
+                <span style="display: flex; align-items: center; gap: 4px;">Balance <i class="ri-expand-up-down-fill"
+                        style="font-size: 10px;"></i></span>
+            </div>
+
+            <!-- BTC -->
+            <div class="coin-item" onclick="location.href='withdraw_detail.html'">
+                <div class="coin-left">
+                    <div class="coin-icon" style="background: transparent;">
+                        <img src="https://assets.coingecko.com/coins/images/1/standard/bitcoin.png"
+                            style="width: 100%; border-radius: 50%;"
+                            onerror="this.src='https://ui-avatars.com/api/?name=BTC&background=f7931a&color=fff'">
+                    </div>
+                    <div class="coin-name-group" style="flex-direction: column; align-items: flex-start; gap: 2px;">
+                        <span class="coin-symbol" style="font-size: 16px;">BTC</span>
+                        <span class="coin-pair" style="font-size: 12px;">Bitcoin</span>
+                    </div>
+                </div>
+                <div class="coin-right">
+                    <div class="coin-price" style="font-size: 16px;">0.00</div>
+                    <div class="coin-fiat" style="font-size: 12px;">≈ 0.00 USD</div>
+                </div>
+            </div>
+
+            <!-- USDT -->
+            <div class="coin-item">
+                <div class="coin-left">
+                    <div class="coin-icon" style="background: transparent;">
+                        <img src="https://assets.coingecko.com/coins/images/325/standard/Tether.png"
+                            style="width: 100%; border-radius: 50%;"
+                            onerror="this.src='https://ui-avatars.com/api/?name=USDT&background=2ebd85&color=fff'">
+                    </div>
+                    <div class="coin-name-group" style="flex-direction: column; align-items: flex-start; gap: 2px;">
+                        <span class="coin-symbol" style="font-size: 16px;">USDT</span>
+                        <span class="coin-pair" style="font-size: 12px;">Tether</span>
+                    </div>
+                </div>
+                <div class="coin-right">
+                    <div class="coin-price" style="font-size: 16px;">0.00</div>
+                    <div class="coin-fiat" style="font-size: 12px;">≈ 0.00 USD</div>
+                </div>
+            </div>
+
+            <!-- ETH -->
+            <div class="coin-item">
+                <div class="coin-left">
+                    <div class="coin-icon" style="background: transparent;">
+                        <img src="https://assets.coingecko.com/coins/images/279/standard/ethereum.png"
+                            style="width: 100%; border-radius: 50%;"
+                            onerror="this.src='https://ui-avatars.com/api/?name=ETH&background=627eea&color=fff'">
+                    </div>
+                    <div class="coin-name-group" style="flex-direction: column; align-items: flex-start; gap: 2px;">
+                        <span class="coin-symbol" style="font-size: 16px;">ETH</span>
+                        <span class="coin-pair" style="font-size: 12px;">Ethereum</span>
+                    </div>
+                </div>
+                <div class="coin-right">
+                    <div class="coin-price" style="font-size: 16px;">0.00</div>
+                    <div class="coin-fiat" style="font-size: 12px;">≈ 0.00 USD</div>
+                </div>
+            </div>
+
+            <!-- BGB -->
+            <div class="coin-item">
+                <div class="coin-left">
+                    <div class="coin-icon" style="background: transparent;">
+                        <img src="https://assets.coingecko.com/coins/images/279/standard/ethereum.png"
+                            style="width: 100%; border-radius: 50%;"
+                            onerror="this.src='https://ui-avatars.com/api/?name=BGB&background=00daca&color=fff'">
+                    </div>
+                    <div class="coin-name-group" style="flex-direction: column; align-items: flex-start; gap: 2px;">
+                        <span class="coin-symbol" style="font-size: 16px;">BGB</span>
+                        <span class="coin-pair" style="font-size: 12px;">Bitget Token</span>
+                    </div>
+                </div>
+                <div class="coin-right">
+                    <div class="coin-price" style="font-size: 16px;">0.00</div>
+                    <div class="coin-fiat" style="font-size: 12px;">≈ 0.00 USD</div>
+                </div>
+            </div>
+
+            <div style="height: 40px;"></div>
+        </div>
+    </div>
+</body>
+
+</html>

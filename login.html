@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Login</title>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<body>
+
+    <div id="app-container">
+
+        <!-- Auth Header -->
+        <div class="auth-header">
+            <i class="ri-arrow-left-line" style="font-size: 24px; color: var(--text-primary); cursor: pointer;"
+                onclick="history.back()"></i>
+            <span style="font-size: 16px; font-weight: 600; color: var(--accent-cyan);">Sign up</span>
+        </div>
+
+        <!-- Title -->
+        <div class="auth-title">Welcome back!</div>
+
+        <!-- Tabs -->
+        <div class="auth-tabs">
+            <div class="auth-tab-item active">Email/Mobile</div>
+            <div class="auth-tab-item">Sub-account</div>
+        </div>
+
+        <!-- Input -->
+        <div class="auth-input-group">
+            <input type="text" class="auth-input" placeholder="Email/Mobile">
+        </div>
+
+        <!-- Button -->
+        <div class="auth-btn-row">
+            <button class="big-black-btn">Next</button>
+        </div>
+
+        <!-- Footer -->
+        <div class="auth-footer">
+            <div style="font-size: 14px; color: var(--text-secondary);">Or log in with</div>
+
+            <div class="social-login-row">
+                <!-- Google -->
+                <div class="social-btn">
+                    <i class="ri-google-fill"></i>
+                </div>
+                <!-- Apple -->
+                <div class="social-btn">
+                    <i class="ri-apple-fill"></i>
+                </div>
+                <!-- Telegram -->
+                <div class="social-btn">
+                    <i class="ri-telegram-fill" style="color: #2AABEE;"></i>
+                </div>
+            </div>
+
+            <div
+                style="font-size: 14px; color: var(--text-primary); font-weight: 500; display: flex; align-items: center; gap: 4px;">
+                Geetest <i class="ri-arrow-down-s-fill" style="font-size: 12px; color: var(--text-secondary);"></i>
+            </div>
+        </div>
+
+    </div>
+</body>
+
+</html>

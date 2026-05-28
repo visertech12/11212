@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Assets - Crypto Exchange</title>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<body>
+
+    <div id="app-container">
+        <!-- Header: Tabs at the top -->
+        <header class="header" style="flex-direction: column; align-items: flex-start; gap: 0; padding-bottom: 0;">
+            <div
+                style="width: 100%; display: flex; justify-content: space-between; align-items: center; margin-bottom: 0; padding-right: 4px;">
+                <!-- Top Tabs Scroll -->
+                <div class="tabs-scroll" style="margin-bottom: 0; padding: 0; gap: 20px;">
+                    <a href="overview.html" class="tab-item"
+                        style="font-size: 16px; color: var(--text-secondary); text-decoration: none;">Overview</a>
+                    <div class="tab-item active" style="font-size: 18px; color: var(--text-primary);">Spot</div>
+                    <div class="tab-item" style="font-size: 16px; color: var(--text-secondary);">Futures</div>
+                    <div class="tab-item" style="font-size: 16px; color: var(--text-secondary);">Margin</div>
+                    <div class="tab-item" style="font-size: 16px; color: var(--text-secondary);">Earn</div>
+                </div>
+            </div>
+        </header>
+
+        <div id="content-scroll">
+            <!-- Balance Section -->
+            <section class="balance-section" style="padding-top: 0;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <div class="total-label" style="font-size: 13px; margin: 0;">
+                        Spot value (est.) <i class="ri-eye-line"></i>
+                    </div>
+                    <i class="ri-file-list-3-line" style="font-size: 20px; color: var(--text-primary);"></i>
+                </div>
+
+                <div style="margin-bottom: 8px;">
+                    <div class="amount-wrap">
+                        <span class="amount-large">0.00</span>
+                        <span class="amount-currency" style="font-size: 14px; font-weight: 600;">BTC <i
+                                class="ri-arrow-down-s-fill" style="color: #666;"></i></span>
+                    </div>
+                    <div class="approx-value" style="font-size: 13px;">≈ 0.00 USD</div>
+                </div>
+
+                <div
+                    style="display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--text-secondary); margin-top: 12px;">
+                    Today's PnL <span style="color: var(--text-primary);">0.00 USD</span> <i
+                        class="ri-arrow-right-s-line"></i>
+                </div>
+            </section>
+
+            <!-- Main Actions -->
+            <div class="quick-actions" style="padding: 10px 16px 20px;">
+                <a href="deposit.html" class="action-item" style="text-decoration: none;">
+                    <div class="icon-box"
+                        style="background: var(--card-bg); border-radius: 12px; width: 48px; height: 48px;">
+                        <i class="ri-arrow-left-down-line" style="color: var(--text-primary); font-size: 20px;"></i>
+                    </div>
+                    <span class="action-label" style="font-size: 12px; margin-top: 4px;">Add funds</span>
+                </a>
+                <div class="action-item" onclick="toggleWithdrawModal()">
+                    <div class="icon-box"
+                        style="background: var(--card-bg); border-radius: 12px; width: 48px; height: 48px;">
+                        <i class="ri-arrow-right-up-line" style="color: var(--text-primary); font-size: 20px;"></i>
+                    </div>
+                    <span class="action-label" style="font-size: 12px; margin-top: 4px;">Withdraw</span>
+                </div>
+                <div class="action-item" onclick="location.href='transfer.html'">
+                    <div class="icon-box"
+                        style="background: var(--card-bg); border-radius: 12px; width: 48px; height: 48px;">
+                        <i class="ri-arrow-left-right-line" style="color: var(--text-primary); font-size: 20px;"></i>
+                    </div>
+                    <span class="action-label" style="font-size: 12px; margin-top: 4px;">Transfer</span>
+                </div>
+                <div class="action-item">
+                    <div class="icon-box"
+                        style="background: var(--card-bg); border-radius: 12px; width: 48px; height: 48px;">
+                        <i class="ri-line-chart-line" style="color: var(--text-primary); font-size: 20px;"></i>
+                    </div>
+                    <span class="action-label" style="font-size: 12px; margin-top: 4px;">PnL</span>
+                </div>
+            </div>
+
+            <!-- Convert Banner -->
+            <div style="padding: 0 16px 20px;">
+                <div
+                    style="display: flex; align-items: center; justify-content: space-between; background: var(--card-bg); padding: 12px; border-radius: 8px;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <div
+                            style="width: 20px; height: 20px; background: cyan; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                            <i class="ri-exchange-line" style="font-size: 12px; color: #000;"></i>
+                        </div>
+                        <span style="font-size: 13px; font-weight: 500;">Convert small balances to BGB</span>
+                    </div>
+                    <i class="ri-arrow-right-s-line" style="color: var(--text-secondary);"></i>
+                </div>
+            </div>
+
+            <!-- Filter Row -->
+            <div style="padding: 0 16px 12px; display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; gap: 20px;">
+                    <div
+                        style="font-size: 16px; font-weight: 600; color: var(--text-primary); position: relative; padding-bottom: 4px;">
+                        Crypto
+                        <div
+                            style="position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 14px; height: 3px; background: var(--button-white); border-radius: 2px;">
+                        </div>
+                    </div>
+                    <div style="font-size: 16px; font-weight: 500; color: var(--text-secondary);">Fiat</div>
+                </div>
+                <div style="display: flex; gap: 16px; color: var(--text-secondary); font-size: 18px;">
+                    <i class="ri-search-line"></i>
+                    <i class="ri-equalizer-line"></i>
+                </div>
+            </div>
+
+            <!-- Coins List -->
+            <!-- U2U -->
+            <div class="coin-item" style="padding: 14px 16px;">
+                <div class="coin-left">
+                    <div class="coin-icon" style="background: transparent; width: 36px; height: 36px;">
+                        <img src="https://assets.coingecko.com/coins/images/33568/standard/u2u.png"
+                            style="width: 100%; height: 100%; border-radius: 50%; display: block;"
+                            onerror="this.src='https://ui-avatars.com/api/?name=U2&background=random'">
+                    </div>
+                    <div class="coin-name-group" style="flex-direction: column; align-items: flex-start; gap: 2px;">
+                        <span class="coin-symbol" style="font-size: 15px;">U2U</span>
+                        <span class="coin-pair" style="font-size: 12px;">U2U Network</span>
+                    </div>
+                </div>
+                <div class="coin-right">
+                    <div class="coin-price" style="font-size: 15px;">0.00</div>
+                    <div class="coin-fiat" style="font-size: 12px;">≈ 0.00 USD</div>
+                </div>
+            </div>
+
+            <!-- WUF -->
+            <div class="coin-item" style="padding: 14px 16px;">
+                <div class="coin-left">
+                    <div class="coin-icon" style="background: transparent; width: 36px; height: 36px;">
+                        <img src="https://assets.coingecko.com/coins/images/36881/standard/wuffi.png"
+                            style="width: 100%; height: 100%; border-radius: 50%; display: block;"
+                            onerror="this.src='https://ui-avatars.com/api/?name=WU&background=random'">
+                    </div>
+                    <div class="coin-name-group" style="flex-direction: column; align-items: flex-start; gap: 2px;">
+                        <span class="coin-symbol" style="font-size: 15px;">WUF</span>
+                        <span class="coin-pair" style="font-size: 12px;">WUFFI</span>
+                    </div>
+                </div>
+                <div class="coin-right">
+                    <div class="coin-price" style="font-size: 15px;">0.00</div>
+                    <div class="coin-fiat" style="font-size: 12px;">≈ 0.00 USD</div>
+                </div>
+            </div>
+
+            <!-- CATDOG -->
+            <div class="coin-item" style="padding: 14px 16px;">
+                <div class="coin-left">
+                    <div class="coin-icon" style="background: transparent; width: 36px; height: 36px;">
+                        <img src="https://assets.coingecko.com/coins/images/35071/standard/catdog.jpg"
+                            style="width: 100%; height: 100%; border-radius: 50%; display: block;"
+                            onerror="this.src='https://ui-avatars.com/api/?name=CD&background=random'">
+                    </div>
+                    <div class="coin-name-group" style="flex-direction: column; align-items: flex-start; gap: 2px;">
+                        <span class="coin-symbol" style="font-size: 15px;">CATDOG</span>
+                        <span class="coin-pair" style="font-size: 12px;">CatDog</span>
+                    </div>
+                </div>
+                <div class="coin-right">
+                    <div class="coin-price" style="font-size: 15px;">0.00</div>
+                    <div class="coin-fiat" style="font-size: 12px;">≈ 0.00 USD</div>
+                </div>
+            </div>
+
+            <!-- INVITE -->
+            <div class="coin-item" style="padding: 14px 16px;">
+                <div class="coin-left">
+                    <div class="coin-icon" style="background: transparent; width: 36px; height: 36px;">
+                        <img src="https://assets.coingecko.com/coins/images/50201/standard/Invite.png"
+                            style="width: 100%; height: 100%; border-radius: 50%; display: block;"
+                            onerror="this.src='https://ui-avatars.com/api/?name=IN&background=2ebd85&color=fff'">
+                    </div>
+                    <div class="coin-name-group" style="flex-direction: column; align-items: flex-start; gap: 2px;">
+                        <span class="coin-symbol" style="font-size: 15px;">INVITE</span>
+                        <span class="coin-pair" style="font-size: 12px;">INVITE</span>
+                    </div>
+                </div>
+                <div class="coin-right">
+                    <div class="coin-price" style="font-size: 15px;">0.00</div>
+                    <div class="coin-fiat" style="font-size: 12px;">≈ 0.00 USD</div>
+                </div>
+            </div>
+
+            <!-- NEIROETH -->
+            <div class="coin-item" style="padding: 14px 16px;">
+                <div class="coin-left">
+                    <div class="coin-icon" style="background: transparent; width: 36px; height: 36px;">
+                        <img src="https://assets.coingecko.com/coins/images/39515/standard/neiro_eth.png"
+                            style="width: 100%; height: 100%; border-radius: 50%; display: block;"
+                            onerror="this.src='https://ui-avatars.com/api/?name=NE&background=f0c040&color=fff'">
+                    </div>
+                    <div class="coin-name-group" style="flex-direction: column; align-items: flex-start; gap: 2px;">
+                        <span class="coin-symbol" style="font-size: 15px;">NEIROETH</span>
+                        <span class="coin-pair" style="font-size: 12px;">Neiro Ethereum</span>
+                    </div>
+                </div>
+                <div class="coin-right">
+                    <div class="coin-price" style="font-size: 15px;">0.00</div>
+                    <div class="coin-fiat" style="font-size: 12px;">≈ 0.00 USD</div>
+                </div>
+            </div>
+
+
+            <div style="height: 20px;"></div>
+        </div>
+
+        <!-- Bottom Nav -->
+        <nav class="bottom-nav">
+            <a href="index.html" class="nav-item">
+                <i class="ri-home-5-line nav-icon"></i>
+                <span>Home</span>
+            </a>
+            <a href="market.html" class="nav-item">
+                <i class="ri-bar-chart-fill nav-icon"></i>
+                <span>Markets</span>
+            </a>
+            <a href="trade.html" class="nav-item">
+                <i class="ri-arrow-left-right-line nav-icon"></i>
+                <span>Trade</span>
+            </a>
+            <a href="#" class="nav-item">
+                <i class="ri-file-text-line nav-icon"></i>
+                <span>Futures</span>
+            </a>
+            <a href="assets.html" class="nav-item active">
+                <i class="ri-wallet-3-fill nav-icon"></i>
+                <span>Assets</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- Withdrawal Modal -->
+    <div class="modal-overlay" id="withdrawModal" style="display: none;">
+        <div class="bottom-sheet">
+            <div class="sheet-handle-bar"></div>
+
+            <div class="sheet-header-title">
+                Select withdrawal type
+                <i class="ri-close-line" style="font-size: 24px; cursor: pointer; color: var(--text-secondary);"
+                    onclick="toggleWithdrawModal()"></i>
+            </div>
+
+            <div class="network-list" style="gap: 16px;">
+                <!-- On-chain -->
+                <div class="withdrawal-option" onclick="location.href='withdraw.html'">
+                    <div class="withdrawal-icon"><i class="ri-arrow-right-up-fill"></i></div>
+                    <div class="withdrawal-text-group">
+                        <span class="withdrawal-title">On-chain withdrawal</span>
+                        <span class="withdrawal-desc">Send tokens to the recipient's address via the blockchain
+                            network.</span>
+                    </div>
+                </div>
+
+                <!-- Internal -->
+                <div class="withdrawal-option" onclick="location.href='transfer.html'">
+                    <div class="withdrawal-icon"><i class="ri-arrow-left-right-fill"></i></div>
+                    <div class="withdrawal-text-group">
+                        <span class="withdrawal-title">Internal transfer</span>
+                        <span class="withdrawal-desc">Send tokens to a Bitget user with zero fees by entering their
+                            email.</span>
+                    </div>
+                </div>
+
+                <!-- Sell -->
+                <div class="withdrawal-option">
+                    <div class="withdrawal-icon"><i class="ri-bank-card-fill"></i></div>
+                    <div class="withdrawal-text-group">
+                        <span class="withdrawal-title">Sell crypto</span>
+                        <span class="withdrawal-desc">Instantly sell cryptocurrencies for fiat, sent directly to your
+                            Visa card.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div style="height: 20px;"></div>
+        </div>
+    </div>
+
+    </div>
+
+    <script>
+        function toggleWithdrawModal() {
+            const modal = document.getElementById('withdrawModal');
+            if (modal.style.display === 'none') {
+                modal.style.display = 'flex';
+            } else {
+                modal.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+
+</html>

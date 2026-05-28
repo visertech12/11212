@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Favorites</title>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        /* Specific page overrides */
+        .market-search-box {
+            flex: 1;
+            background: var(--search-bg);
+            border-radius: 8px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            padding: 0 12px;
+            gap: 8px;
+            color: var(--text-secondary);
+        }
+
+        .warning-banner {
+            background: #4a3b00;
+            /* Darker orange/brown to match screenshot */
+            color: #ffaa00;
+            padding: 10px 16px;
+            font-size: 12px;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="app-container">
+
+        <!-- Sticky Header Group -->
+        <div style="position: sticky; top: 0; background: var(--bg-color); z-index: 10;">
+            <!-- Search Header -->
+            <div style="padding: 12px 16px; display: flex; align-items: center; gap: 12px;">
+                <div class="market-search-box">
+                    <i class="ri-search-line"></i>
+                    <input type="text" placeholder="BGB"
+                        style="background: transparent; border: none; flex: 1; color: var(--text-primary); outline: none;">
+                </div>
+                <div
+                    style="display: flex; gap: 16px; align-items: center; color: var(--text-primary); font-size: 20px;">
+                    <i class="ri-headphone-line"></i>
+                    <i class="ri-more-fill"></i>
+                </div>
+            </div>
+
+            <!-- Warning Banner -->
+            <div class="warning-banner">
+                <i class="ri-error-warning-fill"></i>
+                <span>To unlock all features, you must first complete identity verification.</span>
+                <i class="ri-arrow-right-s-line" style="margin-left: auto; color: #ffaa00;"></i>
+            </div>
+
+            <!-- Main Tabs -->
+            <div class="tabs-scroll" style="margin-top: 0; padding-top: 8px;">
+                <div class="tab-item">Overview</div>
+                <div class="tab-item active" style="color: var(--text-primary);">Favorites</div>
+                <div class="tab-item">Crypto</div>
+                <div class="tab-item">Onchain</div>
+                <div class="tab-item">Stocks</div>
+            </div>
+
+            <!-- Sub Tabs (Favorites Specific) -->
+            <div class="fav-sub-tabs">
+                <div class="fav-tabs-scroll">
+                    <div class="fav-tab-item active">All</div>
+                    <div class="fav-tab-item">Holdings</div>
+                    <div class="fav-tab-item">Spot</div>
+                    <div class="fav-tab-item">Futures</div>
+                    <div class="fav-tab-item">Margin</div>
+                </div>
+                <!-- Edit Icon -->
+                <i class="ri-edit-fill" style="color: var(--text-secondary); cursor: pointer;"></i>
+            </div>
+
+        </div>
+
+        <div id="content-scroll" style="padding-bottom: 80px;">
+
+            <!-- Favorites Grid -->
+            <div class="fav-grid">
+                <!-- BTC -->
+                <div class="fav-card">
+                    <div class="fav-card-title">BTC / USDT</div>
+                    <div class="fav-checkbox"><i class="ri-check-line"></i></div>
+                </div>
+                <!-- ETH -->
+                <div class="fav-card">
+                    <div class="fav-card-title">ETH / USDT</div>
+                    <div class="fav-checkbox"><i class="ri-check-line"></i></div>
+                </div>
+                <!-- BGB -->
+                <div class="fav-card">
+                    <div class="fav-card-title">BGB / USDT</div>
+                    <div class="fav-checkbox"><i class="ri-check-line"></i></div>
+                </div>
+                <!-- XRP -->
+                <div class="fav-card">
+                    <div class="fav-card-title">XRP / USDT</div>
+                    <div class="fav-checkbox"><i class="ri-check-line"></i></div>
+                </div>
+                <!-- UNI -->
+                <div class="fav-card">
+                    <div class="fav-card-title">UNI / USDT</div>
+                    <div class="fav-checkbox"><i class="ri-check-line"></i></div>
+                </div>
+                <!-- DOGE -->
+                <div class="fav-card">
+                    <div class="fav-card-title">DOGE / USDT</div>
+                    <div class="fav-checkbox"><i class="ri-check-line"></i></div>
+                </div>
+            </div>
+
+            <!-- Big Action Button -->
+            <div class="btn-add-fav">
+                Add to favorites
+            </div>
+
+        </div>
+
+        <!-- Bottom Nav -->
+        <nav class="bottom-nav">
+            <a href="index.html" class="nav-item">
+                <i class="ri-home-5-line nav-icon"></i>
+                <span>Home</span>
+            </a>
+            <a href="market.html" class="nav-item active">
+                <i class="ri-bar-chart-fill nav-icon"></i>
+                <span>Markets</span>
+            </a>
+            <a href="trade.html" class="nav-item">
+                <i class="ri-arrow-left-right-line nav-icon"></i>
+                <span>Trade</span>
+            </a>
+            <a href="#" class="nav-item">
+                <i class="ri-file-text-line nav-icon"></i>
+                <span>Futures</span>
+            </a>
+            <a href="assets.html" class="nav-item">
+                <i class="ri-wallet-3-line nav-icon"></i>
+                <span>Assets</span>
+            </a>
+        </nav>
+
+    </div>
+</body>
+
+</html>

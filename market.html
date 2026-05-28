@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Markets</title>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        /* Specific Market Page Overrides */
+        .market-search-box {
+            flex: 1;
+            background: var(--search-bg);
+            border-radius: 8px;
+            /* Slightly less rounded */
+            height: 36px;
+            display: flex;
+            align-items: center;
+            padding: 0 12px;
+            gap: 8px;
+            color: var(--text-secondary);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="app-container">
+
+        <!-- Sticky Header Group -->
+        <div style="position: sticky; top: 0; background: var(--bg-color); z-index: 10;">
+            <!-- Search Header -->
+            <div style="padding: 12px 16px; display: flex; align-items: center; gap: 12px;">
+                <div class="market-search-box">
+                    <i class="ri-search-line"></i>
+                    <input type="text" placeholder="BGB"
+                        style="background: transparent; border: none; flex: 1; color: var(--text-primary); outline: none;">
+                </div>
+                <div
+                    style="display: flex; gap: 16px; align-items: center; color: var(--text-primary); font-size: 20px;">
+                    <i class="ri-headphone-line"></i>
+                    <i class="ri-more-fill"></i>
+                </div>
+            </div>
+
+
+
+            <!-- Top Tabs -->
+            <div class="tabs-scroll" style="margin-top: 0; padding-top: 8px;">
+                <div class="tab-item">Overview</div>
+                <div class="tab-item">Favorites</div>
+                <div class="tab-item active" style="color: var(--text-primary);">Crypto</div>
+                <div class="tab-item">Onchain</div>
+                <div class="tab-item">Stocks</div>
+            </div>
+
+
+
+        </div>
+
+        <div id="content-scroll" style="padding-bottom: 80px;">
+
+            <!-- Featured Listing Card -->
+            <div class="featured-listing-card">
+                <div style="display: flex; flex-direction: column; gap: 4px;">
+                    <div
+                        style="width: 24px; height: 24px; background: #f0b90b; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 4px;">
+                        <i class="ri-vip-diamond-fill" style="color: black; font-size: 14px;"></i>
+                    </div>
+                    <div style="font-size: 16px; font-weight: 700; color: var(--text-primary);">BYTE / USDT</div>
+                    <div style="font-size: 12px; color: var(--text-secondary);">Listing time 01/08 15:00</div>
+                </div>
+                <div class="listing-timer">
+                    <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 2px;">Opening Soon</div>
+                    <div style="font-size: 16px; font-weight: 600; color: var(--text-primary);">0D 14:16:18</div>
+                    <div style="font-size: 10px; color: var(--text-secondary); text-align: right;">1/1</div>
+                </div>
+            </div>
+
+            <!-- List Header -->
+            <div class="market-list-header">
+                <div style="flex: 1.5;">Coin/Volume <i class="ri-expand-up-down-fill"></i></div>
+                <div style="flex: 1; text-align: right;">Price <i class="ri-expand-up-down-fill"></i></div>
+                <div style="flex: 1; text-align: right;">Change <i class="ri-expand-up-down-fill"></i></div>
+            </div>
+
+            <!-- BTC -->
+            <div class="market-coin-row">
+                <div style="display: flex; align-items: center; gap: 10px; flex: 1.5;">
+                    <img src="https://assets.coingecko.com/coins/images/1/standard/bitcoin.png"
+                        style="width: 28px; height: 28px; border-radius: 50%;">
+                    <div style="display: flex; flex-direction: column;">
+                        <span style="font-size: 15px; font-weight: 600; color: var(--text-primary);">BTC <span
+                                style="font-size: 12px; font-weight: 400; color: var(--text-secondary);">/
+                                USDT</span></span>
+                        <span class="volume-text">401.08M</span>
+                    </div>
+                </div>
+                <div style="flex: 1; text-align: right; display: flex; flex-direction: column; align-items: flex-end;">
+                    <span style="font-size: 15px; font-weight: 600; color: var(--text-primary);">91,107.94</span>
+                    <span style="font-size: 12px; color: var(--text-secondary);">$91,011.65</span>
+                </div>
+                <div style="flex: 1; display: flex; justify-content: flex-end;">
+                    <div class="coin-change-btn bg-red">-1.13%</div>
+                </div>
+            </div>
+
+            <!-- ETH -->
+            <div class="market-coin-row">
+                <div style="display: flex; align-items: center; gap: 10px; flex: 1.5;">
+                    <img src="https://assets.coingecko.com/coins/images/279/standard/ethereum.png"
+                        style="width: 28px; height: 28px; border-radius: 50%;">
+                    <div style="display: flex; flex-direction: column;">
+                        <span style="font-size: 15px; font-weight: 600; color: var(--text-primary);">ETH <span
+                                style="font-size: 12px; font-weight: 400; color: var(--text-secondary);">/
+                                USDT</span></span>
+                        <span class="volume-text">244.38M</span>
+                    </div>
+                </div>
+                <div style="flex: 1; text-align: right; display: flex; flex-direction: column; align-items: flex-end;">
+                    <span style="font-size: 15px; font-weight: 600; color: var(--text-primary);">3,143.83</span>
+                    <span style="font-size: 12px; color: var(--text-secondary);">$3,140.50</span>
+                </div>
+                <div style="flex: 1; display: flex; justify-content: flex-end;">
+                    <div class="coin-change-btn bg-red">-2.47%</div>
+                </div>
+            </div>
+
+            <!-- SOL -->
+            <div class="market-coin-row">
+                <div style="display: flex; align-items: center; gap: 10px; flex: 1.5;">
+                    <img src="https://assets.coingecko.com/coins/images/4128/standard/solana.png"
+                        style="width: 28px; height: 28px; border-radius: 50%;">
+                    <div style="display: flex; flex-direction: column;">
+                        <span style="font-size: 15px; font-weight: 600; color: var(--text-primary);">SOL <span
+                                style="font-size: 12px; font-weight: 400; color: var(--text-secondary);">/
+                                USDT</span></span>
+                        <span class="volume-text">80.21M</span>
+                    </div>
+                </div>
+                <div style="flex: 1; text-align: right; display: flex; flex-direction: column; align-items: flex-end;">
+                    <span style="font-size: 15px; font-weight: 600; color: var(--text-primary);">135.53</span>
+                    <span style="font-size: 12px; color: var(--text-secondary);">$135.38</span>
+                </div>
+                <div style="flex: 1; display: flex; justify-content: flex-end;">
+                    <div class="coin-change-btn bg-red">-1.35%</div>
+                </div>
+            </div>
+
+            <!-- XRP -->
+            <div class="market-coin-row">
+                <div style="display: flex; align-items: center; gap: 10px; flex: 1.5;">
+                    <img src="https://assets.coingecko.com/coins/images/44/standard/xrp-symbol-white-128.png"
+                        style="width: 28px; height: 28px; border-radius: 50%;">
+                    <div style="display: flex; flex-direction: column;">
+                        <span style="font-size: 15px; font-weight: 600; color: var(--text-primary);">XRP <span
+                                style="font-size: 12px; font-weight: 400; color: var(--text-secondary);">/
+                                USDT</span></span>
+                        <span class="volume-text">59.66M</span>
+                    </div>
+                </div>
+                <div style="flex: 1; text-align: right; display: flex; flex-direction: column; align-items: flex-end;">
+                    <span style="font-size: 15px; font-weight: 600; color: var(--text-primary);">2.1918</span>
+                    <span style="font-size: 12px; color: var(--text-secondary);">$2.18</span>
+                </div>
+                <div style="flex: 1; display: flex; justify-content: flex-end;">
+                    <div class="coin-change-btn bg-red">-1.76%</div>
+                </div>
+            </div>
+
+            <!-- USDC -->
+            <div class="market-coin-row" onclick="location.href='trade.html'">
+                <div style="display: flex; align-items: center; gap: 10px; flex: 1.5;">
+                    <img src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png"
+                        style="width: 28px; height: 28px; border-radius: 50%;">
+                    <div style="display: flex; flex-direction: column;">
+                        <div style="display:flex; align-items:center; gap: 4px;">
+                            <span style="font-size: 15px; font-weight: 600; color: var(--text-primary);">USDC</span>
+                            <span style="font-size: 12px; font-weight: 400; color: var(--text-secondary);">/ USDT</span>
+                            <span
+                                style="background: rgba(43, 203, 203, 0.2); color: var(--accent-cyan); font-size: 9px; padding: 1px 4px; border-radius: 2px;">0
+                                Fees</span>
+                        </div>
+                        <span class="volume-text">34.78M</span>
+                    </div>
+                </div>
+                <div style="flex: 1; text-align: right; display: flex; flex-direction: column; align-items: flex-end;">
+                    <span style="font-size: 15px; font-weight: 600; color: var(--text-primary);">1.0009</span>
+                    <span style="font-size: 12px; color: var(--text-secondary);">$0.99</span>
+                </div>
+                <div style="flex: 1; display: flex; justify-content: flex-end;">
+                    <div class="coin-change-btn bg-green">+0.06%</div>
+                </div>
+            </div>
+
+            <!-- SUI -->
+            <div class="market-coin-row" onclick="location.href='trade.html'">
+                <div style="display: flex; align-items: center; gap: 10px; flex: 1.5;">
+                    <img src="https://assets.coingecko.com/coins/images/26375/standard/sui_asset.jpeg"
+                        style="width: 28px; height: 28px; border-radius: 50%;">
+                    <div style="display: flex; flex-direction: column;">
+                        <span style="font-size: 15px; font-weight: 600; color: var(--text-primary);">SUI <span
+                                style="font-size: 12px; font-weight: 400; color: var(--text-secondary);">/
+                                USDT</span></span>
+                        <span class="volume-text">31.93M</span>
+                    </div>
+                </div>
+                <div style="flex: 1; text-align: right; display: flex; flex-direction: column; align-items: flex-end;">
+                    <span style="font-size: 15px; font-weight: 600; color: var(--text-primary);">1.8385</span>
+                    <span style="font-size: 12px; color: var(--text-secondary);">$1.83</span>
+                </div>
+                <div style="flex: 1; display: flex; justify-content: flex-end;">
+                    <div class="coin-change-btn bg-red">-0.56%</div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Bottom Nav -->
+        <nav class="bottom-nav">
+            <a href="index.html" class="nav-item">
+                <i class="ri-home-5-line nav-icon"></i>
+                <span>Home</span>
+            </a>
+            <a href="market.html" class="nav-item active">
+                <i class="ri-bar-chart-fill nav-icon"></i>
+                <span>Markets</span>
+            </a>
+            <a href="trade.html" class="nav-item">
+                <i class="ri-arrow-left-right-line nav-icon"></i>
+                <span>Trade</span>
+            </a>
+            <a href="#" class="nav-item">
+                <i class="ri-file-text-line nav-icon"></i>
+                <span>Futures</span>
+            </a>
+            <a href="assets.html" class="nav-item">
+                <i class="ri-wallet-3-line nav-icon"></i>
+                <span>Assets</span>
+            </a>
+        </nav>
+
+    </div>
+</body>
+
+</html>

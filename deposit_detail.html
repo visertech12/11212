@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Deposit Detail</title>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<body>
+
+    <div id="app-container">
+        <!-- Header -->
+        <header class="header" style="justify-content: space-between;">
+            <div style="display: flex; align-items: center; gap: 16px;">
+                <i class="ri-arrow-left-line" style="font-size: 24px; cursor: pointer; color: var(--text-primary);"
+                    onclick="history.back()"></i>
+                <span style="font-size: 18px; font-weight: 600; color: var(--text-primary);">Deposit USDT</span>
+            </div>
+            <div style="display: flex; gap: 16px; font-size: 20px; color: var(--text-primary);">
+                <i class="ri-question-line"></i>
+                <i class="ri-history-line"></i>
+            </div>
+        </header>
+
+        <div id="content-scroll">
+            <!-- QR Code Section -->
+            <div class="qr-section">
+                <div class="qr-box">
+                    <!-- Using a QR code API for demonstration -->
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=0x71C7656EC7ab88b098defB751B7401B5f6d8976F"
+                        class="qr-img" alt="QR">
+                </div>
+            </div>
+
+            <!-- Details Card -->
+            <div class="details-card">
+                <!-- Network Selection Row -->
+                <div class="details-group" onclick="toggleModal()">
+                    <div class="details-label">Network</div>
+                    <div class="details-value-row">
+                        <span class="details-value">Morph (Morph)</span>
+                        <i class="ri-arrow-left-right-line" style="color: var(--text-secondary); font-size: 18px;"></i>
+                    </div>
+                </div>
+
+                <div style="height: 1px; background: rgba(255,255,255,0.1); margin: 16px 0;"></div>
+
+                <!-- Address Row -->
+                <div class="details-group">
+                    <div class="details-label">Deposit address <i class="ri-arrow-right-s-line"></i></div>
+                    <div class="details-value-row">
+                        <span class="details-value"
+                            style="font-size: 13px; font-family: monospace;">0x71C7656EC7ab88b098defB751B7401B5f6d8976F</span>
+                        <button class="copy-btn">Copy</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Info List -->
+            <div class="deposit-info-list">
+                <div class="info-row">
+                    <span class="info-label">Auto-transfer after deposit</span>
+                    <i class="ri-arrow-down-s-fill" style="color: var(--text-secondary);"></i>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Minimum deposit amount</span>
+                    <span class="info-val">0.01 USDT</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Deposit confirmation</span>
+                    <span class="info-val">64 confirmations</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Withdrawal unlock</span>
+                    <span class="info-val">96 confirmations</span>
+                </div>
+            </div>
+
+            <div class="footer-note">
+                * Do not deposit any assets other than USDT to the address.
+            </div>
+        </div>
+
+        <!-- Hidden by default now -->
+        <div class="modal-overlay" id="networkModal" style="display: none;">
+            <div class="bottom-sheet">
+                <div class="sheet-handle-bar"></div>
+
+                <div class="sheet-header-title">
+                    Choose network
+                    <i class="ri-close-line" style="font-size: 24px; cursor: pointer; color: var(--text-secondary);"
+                        onclick="toggleModal()"></i>
+                </div>
+
+                <div class="warning-box">
+                    <i class="ri-error-warning-fill warning-icon"></i>
+                    <span class="warning-text">Ensure the network you select matches the withdrawal platform, or your
+                        assets may be lost</span>
+                </div>
+
+                <div class="network-list">
+                    <!-- Morph -->
+                    <div class="network-item" onclick="selectNetwork('Morph (Morph)')">
+                        <div class="network-name">Morph (Morph)</div>
+                        <div class="network-meta-group">
+                            <span class="network-meta">1 block confirmation(s)</span>
+                            <span class="network-meta">Min deposit: 0.01 USDT</span>
+                            <span class="network-meta">Crediting time ≈ 10 min</span>
+                        </div>
+                    </div>
+
+                    <!-- TRC20 -->
+                    <div class="network-item" onclick="selectNetwork('TRC20 (Tron)')">
+                        <div class="network-name">TRC20 (Tron)</div>
+                        <div class="network-meta-group">
+                            <span class="network-meta">1 block confirmation(s)</span>
+                            <span class="network-meta">Min deposit: 0.01 USDT</span>
+                            <span class="network-meta">Crediting time ≈ 1 min</span>
+                        </div>
+                    </div>
+
+                    <!-- BEP20 -->
+                    <div class="network-item" onclick="selectNetwork('BEP20 (Binance Smart Chain)')">
+                        <div class="network-name">BEP20 (Binance Smart Chain)</div>
+                        <div class="network-meta-group">
+                            <span class="network-meta">15 block confirmation(s)</span>
+                            <span class="network-meta">Min deposit: 0.01 USDT</span>
+                            <span class="network-meta">Crediting time ≈ 1 min</span>
+                        </div>
+                    </div>
+
+                    <!-- ERC20 -->
+                    <div class="network-item" onclick="selectNetwork('ERC20 (Ethereum)')">
+                        <div class="network-name">ERC20 (Ethereum)</div>
+                        <div class="network-meta-group">
+                            <span class="network-meta">12 block confirmation(s)</span>
+                            <span class="network-meta">Min deposit: 0.01 USDT</span>
+                            <span class="network-meta">Crediting time ≈ 1 min</span>
+                        </div>
+                    </div>
+
+                    <!-- SOL -->
+                    <div class="network-item" onclick="selectNetwork('SOL (Solana)')">
+                        <div class="network-name">SOL (Solana)</div>
+                        <div class="network-meta-group">
+                            <span class="network-meta">1 block confirmation(s)</span>
+                            <span class="network-meta">Min deposit: 0.01 USDT</span>
+                            <span class="network-meta">Crediting time ≈ 1 min</span>
+                        </div>
+                    </div>
+
+                    <div style="height: 20px;"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function toggleModal() {
+            const modal = document.getElementById('networkModal');
+            if (modal.style.display === 'none') {
+                modal.style.display = 'flex';
+            } else {
+                modal.style.display = 'none';
+            }
+        }
+
+        function selectNetwork(name) {
+            // Update the UI with selected network
+            const valueSpan = document.querySelector('.details-group .details-value');
+            if (valueSpan) valueSpan.innerText = name;
+            toggleModal();
+        }
+    </script>
+</body>
+
+</html>

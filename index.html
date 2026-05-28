@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Crypto Exchange UI</title>
+    <!-- Boxicons CDN -->
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        /* Specific overrides */
+        .search-bar {
+            background: #25282e;
+            border-radius: 20px;
+            height: 34px;
+        }
+
+        .search-bar input::placeholder {
+            color: #555;
+            font-weight: 500;
+        }
+
+        .nav-item.active {
+            color: var(--text-primary);
+        }
+
+        /* Updated Add Funds Button - Square Curve */
+        .add-funds-btn {
+            background: var(--button-white);
+            color: #000;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 12px;
+            /* Square curve (squircle-ish) */
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .add-funds-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* Loading State */
+        .loading-shimmer {
+            height: 60px;
+            margin: 10px 16px;
+            background: #1a1a1a;
+            border-radius: 8px;
+            animation: shimmer 1.5s infinite;
+        }
+
+        @keyframes shimmer {
+            0% {
+                opacity: 0.5;
+            }
+
+            50% {
+                opacity: 0.8;
+            }
+
+            100% {
+                opacity: 0.5;
+            }
+        }
+
+        /* Market Card Sparkline */
+        .sparkline-svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .change-badge {
+            transition: background 0.3s;
+        }
+
+        /* News & Traders Scroll */
+        .scroll-section {
+            display: flex;
+            overflow-x: auto;
+            gap: 12px;
+            padding: 0 16px 20px;
+            scrollbar-width: none;
+            /* Firefox */
+        }
+
+        .scroll-section::-webkit-scrollbar {
+            display: none;
+            /* Chrome/Safari */
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="avatar-icon">
+                <i class='bx bxs-user'></i>
+            </div>
+            <div class="search-bar">
+                <i class='bx bx-search' style="font-size: 18px;"></i>
+                <input type="text" placeholder="BGB">
+            </div>
+            <div class="header-icons">
+                <i class='bx bx-headphone'></i>
+                <div style="position: relative;">
+                    <i class='bx bx-bell'></i>
+                    <div
+                        style="position: absolute; top: -1px; right: 0px; width: 8px; height: 8px; background: var(--accent-red); border-radius: 50%; border: 2px solid var(--bg-color);">
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div id="content-scroll">
+            <!-- Balance Section -->
+            <section class="balance-section">
+                <div class="total-label">
+                    Total asset value <i class='bx bx-show'></i>
+                </div>
+                <div class="total-amount-row">
+                    <div>
+                        <div class="amount-wrap">
+                            <span class="amount-large">323.25</span>
+                            <span class="amount-currency">USDT <i class='bx bxs-down-arrow'
+                                    style="margin-left: 4px; font-size: 10px; color: #666;"></i></span>
+                        </div>
+                        <div class="approx-value">≈ 322.98 USD</div>
+                    </div>
+                    <button class="add-funds-btn" onclick="location.href='deposit.html'">Add funds</button>
+                </div>
+            </section>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <div class="action-item">
+                    <div class="icon-box"><i class='bx bxs-gift' style="color: var(--text-primary);"></i></div>
+                    <span class="action-label">Rewards</span>
+                </div>
+                <div class="action-item">
+                    <div class="icon-box"><i class='bx bxs-user-plus' style="color: var(--text-primary);"></i></div>
+                    <span class="action-label">Referral</span>
+                </div>
+                <div class="action-item">
+                    <div class="icon-box"><i class='bx bxs-bank' style="color: var(--text-primary);"></i></div>
+                    <span class="action-label">Earn</span>
+                </div>
+                <div class="action-item">
+                    <div class="icon-box"><i class='bx bxs-bot' style="color: var(--text-primary);"></i></div>
+                    <span class="action-label">Bots</span>
+                </div>
+                <div class="action-item">
+                    <div class="icon-box"><i class='bx bxs-bar-chart-alt-2' style="color: var(--text-primary);"></i>
+                    </div>
+                    <span class="action-label">TradFi</span>
+                </div>
+            </div>
+
+            <!-- Market Grid -->
+            <div class="market-grid">
+                <!-- Card 1: PakNero (New Listing) -->
+                <div class="market-card" id="card-pkn">
+                    <div class="market-header">
+                        <div class="market-info-col">
+                            <div class="market-title" style="color:var(--accent-cyan);">New Listing</div>
+                            <div class="market-detail-row">PKN <span class="market-change" id="change-pkn">+15.4%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mini-chart" style="height: 35px; margin-top: 8px;">
+                        <svg class="sparkline-svg" id="chart-pkn" viewBox="0 0 100 30" preserveAspectRatio="none"
+                            style="width:100%; height:100%;"></svg>
+                    </div>
+                </div>
+                <!-- Card 2: Stock (NVDA via SOL proxy) -->
+                <div class="market-card" id="card-stock">
+                    <div class="market-header">
+                        <div class="market-info-col">
+                            <div class="market-title">Stock</div>
+                            <div class="market-detail-row">NVDA <span class="market-change"
+                                    id="change-stock">0.00%</span></div>
+                        </div>
+                    </div>
+                    <div class="mini-chart" style="height: 35px; margin-top: 8px;">
+                        <svg class="sparkline-svg" id="chart-stock" viewBox="0 0 100 30" preserveAspectRatio="none"
+                            style="width:100%; height:100%;"></svg>
+                    </div>
+                </div>
+                <!-- Card 3: Onchain (ETH) -->
+                <div class="market-card" id="card-onchain">
+                    <div class="market-header">
+                        <div class="market-info-col">
+                            <div class="market-title">Onchain</div>
+                            <div class="market-detail-row">ETH <span class="market-change"
+                                    id="change-onchain">0.00%</span></div>
+                        </div>
+                    </div>
+                    <div class="mini-chart" style="height: 35px; margin-top: 8px;">
+                        <svg class="sparkline-svg" id="chart-onchain" viewBox="0 0 100 30" preserveAspectRatio="none"
+                            style="width:100%; height:100%;"></svg>
+                    </div>
+                </div>
+                <!-- Card 4: TradFi (Gold via PAXG proxy) -->
+                <div class="market-card" id="card-tradfi">
+                    <div class="market-header">
+                        <div class="market-info-col">
+                            <div class="market-title">TradFi</div>
+                            <div class="market-detail-row">Gold <span class="market-change"
+                                    id="change-tradfi">0.00%</span></div>
+                        </div>
+                    </div>
+                    <div class="mini-chart" style="height: 35px; margin-top: 8px;">
+                        <svg class="sparkline-svg" id="chart-tradfi" viewBox="0 0 100 30" preserveAspectRatio="none"
+                            style="width:100%; height:100%;"></svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Banner -->
+            <div class="welcome-banner" style="background: linear-gradient(135deg, #2a2d35 0%, #1e2026 100%);">
+                <div class="banner-icon">
+                    <img src="https://cdn-icons-png.flaticon.com/512/8634/8634075.png" alt="Gift"
+                        style="width:36px; height:36px; opacity:0.8;">
+                </div>
+                <div class="banner-content">
+                    <div class="banner-title">
+                        <span>Grab a share of 50,000 USDT!</span>
+                        <span style="color: #666; font-size:10px;">4/6</span>
+                    </div>
+                    <div class="banner-desc" style="font-size:13px; font-weight:500;">
+                        New copier benefit: Up to 300 USDT for your first copy trade
+                    </div>
+                </div>
+            </div>
+
+            <!-- Traders Section -->
+            <div class="section-header"
+                style="display:flex; justify-content:space-between; padding: 16px 16px 8px; align-items:center;">
+                <span style="font-weight: 700; font-size: 16px;">Top Traders</span>
+                <span style="color: var(--text-secondary); font-size: 12px; cursor:pointer;">View All <i
+                        class='bx bx-chevron-right' style="vertical-align:middle;"></i></span>
+            </div>
+            <div class="scroll-section">
+                <!-- Trader 1 -->
+                <div class="trader-card"
+                    style="min-width: 120px; background: #25282e; padding: 12px; border-radius: 12px; text-align: center; border: 1px solid #333;">
+                    <div class="avatar-circle"
+                        style="width: 44px; height: 44px; background: #333; border-radius: 50%; margin: 0 auto 8px; overflow:hidden;">
+                        <img src="https://randomuser.me/api/portraits/men/32.jpg" style="width:100%; height:100%;">
+                    </div>
+                    <div style="font-size: 13px; font-weight: 600; margin-bottom: 4px;">CryptoKing</div>
+                    <div style="color: var(--accent-cyan); font-size: 13px; font-weight: 700;">+524%</div>
+                    <div style="font-size: 10px; color: #666; margin-top: 2px;">ROI (7d)</div>
+                </div>
+                <!-- Trader 2 -->
+                <div class="trader-card"
+                    style="min-width: 120px; background: #25282e; padding: 12px; border-radius: 12px; text-align: center; border: 1px solid #333;">
+                    <div class="avatar-circle"
+                        style="width: 44px; height: 44px; background: #333; border-radius: 50%; margin: 0 auto 8px; overflow:hidden;">
+                        <img src="https://randomuser.me/api/portraits/women/44.jpg" style="width:100%; height:100%;">
+                    </div>
+                    <div style="font-size: 13px; font-weight: 600; margin-bottom: 4px;">Alice_W</div>
+                    <div style="color: var(--accent-cyan); font-size: 13px; font-weight: 700;">+312%</div>
+                    <div style="font-size: 10px; color: #666; margin-top: 2px;">ROI (7d)</div>
+                </div>
+                <!-- Trader 3 -->
+                <div class="trader-card"
+                    style="min-width: 120px; background: #25282e; padding: 12px; border-radius: 12px; text-align: center; border: 1px solid #333;">
+                    <div class="avatar-circle"
+                        style="width: 44px; height: 44px; background: #333; border-radius: 50%; margin: 0 auto 8px; overflow:hidden;">
+                        <img src="https://randomuser.me/api/portraits/men/85.jpg" style="width:100%; height:100%;">
+                    </div>
+                    <div style="font-size: 13px; font-weight: 600; margin-bottom: 4px;">SatoshiN</div>
+                    <div style="color: var(--accent-cyan); font-size: 13px; font-weight: 700;">+189%</div>
+                    <div style="font-size: 10px; color: #666; margin-top: 2px;">ROI (7d)</div>
+                </div>
+                <!-- Trader 4 -->
+                <div class="trader-card"
+                    style="min-width: 120px; background: #25282e; padding: 12px; border-radius: 12px; text-align: center; border: 1px solid #333;">
+                    <div class="avatar-circle"
+                        style="width: 44px; height: 44px; background: #333; border-radius: 50%; margin: 0 auto 8px; overflow:hidden;">
+                        <img src="https://randomuser.me/api/portraits/women/12.jpg" style="width:100%; height:100%;">
+                    </div>
+                    <div style="font-size: 13px; font-weight: 600; margin-bottom: 4px;">MoonWalker</div>
+                    <div style="color: var(--accent-cyan); font-size: 13px; font-weight: 700;">+145%</div>
+                    <div style="font-size: 10px; color: #666; margin-top: 2px;">ROI (7d)</div>
+                </div>
+            </div>
+
+            <!-- Daily News Section -->
+            <div class="section-header"
+                style="display:flex; justify-content:space-between; padding: 0 16px 8px; align-items:center;">
+                <span style="font-weight: 700; font-size: 16px;">Daily News</span>
+            </div>
+            <div class="scroll-section">
+                <!-- News 1 -->
+                <div class="news-card"
+                    style="min-width: 260px; background: #25282e; padding: 12px; border-radius: 12px; display: flex; gap: 12px; border: 1px solid #333;">
+                    <div style="flex:1; display:flex; flex-direction:column; justify-content:space-between;">
+                        <div style="font-size: 13px; font-weight: 600; line-height: 1.4; color: #eee;">Bitcoin breaks
+                            new records as global adoption increasing</div>
+                        <div style="font-size: 10px; color: #777;">12h ago · CryptoWire</div>
+                    </div>
+                    <div style="width: 60px; height: 60px; border-radius: 8px; background: #000; overflow:hidden;">
+                        <img src="https://cryptologos.cc/logos/bitcoin-btc-logo.png"
+                            style="width:100%; height:100%; object-fit:cover;">
+                    </div>
+                </div>
+                <!-- News 2 -->
+                <div class="news-card"
+                    style="min-width: 260px; background: #25282e; padding: 12px; border-radius: 12px; display: flex; gap: 12px; border: 1px solid #333;">
+                    <div style="flex:1; display:flex; flex-direction:column; justify-content:space-between;">
+                        <div style="font-size: 13px; font-weight: 600; line-height: 1.4; color: #eee;">Ethereum 3.0
+                            upgrades: What you need to know now</div>
+                        <div style="font-size: 10px; color: #777;">14h ago · EthDaily</div>
+                    </div>
+                    <div style="width: 60px; height: 60px; border-radius: 8px; background: #000; overflow:hidden;">
+                        <img src="https://cryptologos.cc/logos/ethereum-eth-logo.png"
+                            style="width:100%; height:100%; object-fit:cover;">
+                    </div>
+                </div>
+                <!-- News 3 -->
+                <div class="news-card"
+                    style="min-width: 260px; background: #25282e; padding: 12px; border-radius: 12px; display: flex; gap: 12px; border: 1px solid #333;">
+                    <div style="flex:1; display:flex; flex-direction:column; justify-content:space-between;">
+                        <div style="font-size: 13px; font-weight: 600; line-height: 1.4; color: #eee;">Binance secures
+                            new license in major European market</div>
+                        <div style="font-size: 10px; color: #777;">2d ago · FinTech</div>
+                    </div>
+                    <div
+                        style="width: 60px; height: 60px; border-radius: 8px; background: #f0b90b; overflow:hidden; display:flex; align-items:center; justify-content:center;">
+                        <img src="https://cryptologos.cc/logos/bnb-bnb-logo.png" style="width:40px; height:40px;">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lists Section -->
+            <div class="tabs-scroll" id="main-tabs">
+                <div class="tab-item" onclick="switchTab('hot')">Hot</div>
+                <div class="tab-item" onclick="switchTab('gainers')">Gainers</div>
+                <div class="tab-item active" onclick="switchTab('losers')">Losers</div>
+                <div class="tab-item" onclick="switchTab('new')">New</div>
+                <div class="tab-item" onclick="switchTab('vol')">Volume</div>
+                <div class="tab-item" onclick="switchTab('fiat')">Fiat</div>
+            </div>
+
+            <div class="sub-tabs">
+                <div class="sub-tab">Spot</div>
+                <div class="sub-tab active" style="background:#25282e;">Futures</div>
+            </div>
+
+            <div class="list-header">
+                <div>Name</div>
+                <div style="display:flex; justify-content: flex-end; gap: 40px;">
+                    <span style="text-align:right;">Price</span>
+                    <span style="width: 70px; text-align:center;">Change</span>
+                </div>
+            </div>
+
+            <!-- Dynamic Coin List -->
+            <div id="coin-list">
+                <div class="loading-shimmer"></div>
+                <div class="loading-shimmer"></div>
+                <div class="loading-shimmer"></div>
+                <div class="loading-shimmer"></div>
+                <div class="loading-shimmer"></div>
+            </div>
+
+            <div style="height: 20px;"></div>
+        </div>
+
+        <!-- Bottom Nav -->
+        <nav class="bottom-nav">
+            <a href="index.html" class="nav-item active">
+                <i class='bx bxs-home nav-icon'></i>
+                <span>Home</span>
+            </a>
+            <a href="market.html" class="nav-item">
+                <i class='bx bxs-bar-chart-alt-2 nav-icon' style="color:#555;"></i>
+                <span>Markets</span>
+            </a>
+            <a href="trade.html" class="nav-item">
+                <i class='bx bx-transfer nav-icon' style="color:#555;"></i>
+                <span>Trade</span>
+            </a>
+            <a href="#" class="nav-item">
+                <i class='bx bx-file-blank nav-icon' style="color:#555;"></i>
+                <span>Futures</span>
+            </a>
+            <a href="assets.html" class="nav-item">
+                <i class='bx bxs-wallet nav-icon' style="color:#555;"></i>
+                <span>Assets</span>
+            </a>
+        </nav>
+    </div>
+
+    <script>
+        // --- Data State for List ---
+        const coins = [
+            // Crypto
+            { s: 'PKNUSDT', n: 'PKN', name: 'PakNero', p: '0.0045', pch: '+15.4', type: 'crypto', icon: 'pkn_logo.png' },
+            { s: 'BTCUSDT', n: 'BTC', name: 'Bitcoin', p: '91000.00', pch: '-1.5', type: 'crypto', icon: 'https://cryptologos.cc/logos/bitcoin-btc-logo.png' },
+            { s: 'ETHUSDT', n: 'ETH', name: 'Ethereum', p: '3200.00', pch: '+1.2', type: 'crypto', icon: 'https://cryptologos.cc/logos/ethereum-eth-logo.png' },
+            { s: 'SOLUSDT', n: 'SOL', name: 'Solana', p: '135.00', pch: '-5.4', type: 'crypto', icon: 'https://cryptologos.cc/logos/solana-sol-logo.png' },
+            { s: 'BNBUSDT', n: 'BNB', name: 'BNB', p: '600.00', pch: '+0.5', type: 'crypto', icon: 'https://cryptologos.cc/logos/bnb-bnb-logo.png' },
+            { s: 'DOGEUSDT', n: 'DOGE', name: 'Dogecoin', p: '0.12', pch: '-3.2', type: 'crypto', icon: 'https://cryptologos.cc/logos/dogecoin-doge-logo.png' },
+            { s: 'XRPUSDT', n: 'XRP', name: 'XRP', p: '0.55', pch: '+0.1', type: 'crypto', icon: 'https://cryptologos.cc/logos/xrp-xrp-logo.png' },
+            { s: 'PEPEUSDT', n: 'PEPE', name: 'Pepe', p: '0.000012', pch: '-12.30', type: 'crypto', icon: 'https://cryptologos.cc/logos/pepe-pepe-logo.png' },
+            { s: 'WIFUSDT', n: 'WIF', name: 'dogwifhat', p: '2.50', pch: '-14.26', type: 'crypto', icon: 'https://cdn-icons-png.flaticon.com/512/616/616554.png' },
+            { s: 'ORDIUSDT', n: 'ORDI', name: 'ORDI', p: '35.40', pch: '-9.15', type: 'crypto', icon: null },
+            { s: 'NEARUSDT', n: 'NEAR', name: 'NEAR Protocol', p: '4.20', pch: '-7.88', type: 'crypto', icon: 'https://cryptologos.cc/logos/near-protocol-near-logo.png' },
+            { s: 'TRXUSDT', n: 'TRX', name: 'TRON', p: '0.12', pch: '+1.2', type: 'crypto', icon: 'https://cryptologos.cc/logos/tron-trx-logo.png' },
+            { s: 'LINKUSDT', n: 'LINK', name: 'Chainlink', p: '14.20', pch: '-2.1', type: 'crypto', icon: 'https://cryptologos.cc/logos/chainlink-link-logo.png' },
+            { s: 'AVAXUSDT', n: 'AVAX', name: 'Avalanche', p: '35.00', pch: '-4.0', type: 'crypto', icon: 'https://cryptologos.cc/logos/avalanche-avax-logo.png' },
+            { s: 'DOTUSDT', n: 'DOT', name: 'Polkadot', p: '6.50', pch: '-1.5', type: 'crypto', icon: 'https://cryptologos.cc/logos/polkadot-new-dot-logo.png' },
+
+            // Fiat / Country
+            { s: 'EURUSDT', n: 'EUR', name: 'Euro', p: '1.08', pch: '+0.1', type: 'fiat', icon: 'https://flagcdn.com/w40/eu.png' },
+            { s: 'GBPUSDT', n: 'GBP', name: 'British Pound', p: '1.27', pch: '-0.2', type: 'fiat', icon: 'https://flagcdn.com/w40/gb.png' },
+            { s: 'AUDUSDT', n: 'AUD', name: 'Australian Dollar', p: '0.65', pch: '+0.5', type: 'fiat', icon: 'https://flagcdn.com/w40/au.png' },
+            { s: 'JPYUSDT', n: 'JPY', name: 'Japanese Yen', p: '0.0064', pch: '-0.1', type: 'fiat', icon: 'https://flagcdn.com/w40/jp.png' },
+            { s: 'CADUSDT', n: 'CAD', name: 'Canadian Dollar', p: '0.73', pch: '+0.0', type: 'fiat', icon: 'https://flagcdn.com/w40/ca.png' },
+            { s: 'CHFUSDT', n: 'CHF', name: 'Swiss Franc', p: '1.13', pch: '+0.3', type: 'fiat', icon: 'https://flagcdn.com/w40/ch.png' },
+        ];
+
+        let currentTab = 'losers';
+
+        // --- Market Cards State ---
+        const marketCards = {
+            'pkn': { symbol: 'PKNUSDT', history: [] },
+            'stock': { symbol: 'SOLUSDT', history: [] }, // Proxy
+            'onchain': { symbol: 'ETHUSDT', history: [] },
+            'tradfi': { symbol: 'PAXGUSDT', history: [] } // Gold
+        };
+
+        // --- Tab Switching ---
+        function switchTab(tab) {
+            currentTab = tab;
+            const tabs = document.querySelectorAll('.tab-item');
+            Array.from(tabs).forEach(t => {
+                if (t.querySelector('div')) t.innerHTML = t.innerText;
+                t.classList.remove('active');
+
+                // Match logic
+                const isActive = (t.innerText.toLowerCase() === tab) ||
+                    (t.innerText.toLowerCase() === 'volume' && tab === 'vol') ||
+                    (t.innerText.toLowerCase() === 'fiat' && tab === 'fiat');
+
+                if (isActive) {
+                    t.classList.add('active');
+                    t.innerHTML = `${t.innerText} <div style="position:absolute; bottom:8px; left:50%; transform:translateX(-50%); width:12px; height:3px; background:var(--text-primary); border-radius:2px;"></div>`;
+                }
+            });
+            renderList();
+        }
+
+        // --- Render List ---
+        function renderList() {
+            const listContainer = document.getElementById('coin-list');
+            let displayCoins = [...coins];
+
+            if (currentTab === 'hot') {
+                displayCoins = displayCoins.filter(c => c.type === 'crypto').sort(() => 0.5 - Math.random()).slice(0, 10);
+            } else if (currentTab === 'gainers') {
+                displayCoins = displayCoins.filter(c => c.type === 'crypto').sort((a, b) => parseFloat(b.pch) - parseFloat(a.pch));
+            } else if (currentTab === 'losers') {
+                displayCoins = displayCoins.filter(c => c.type === 'crypto').sort((a, b) => parseFloat(a.pch) - parseFloat(b.pch));
+            } else if (currentTab === 'new') {
+                displayCoins = displayCoins.filter(c => c.type === 'crypto').slice(-8);
+            } else if (currentTab === 'vol') {
+                displayCoins = displayCoins.filter(c => c.type === 'crypto').sort((a, b) => parseFloat(b.p) - parseFloat(a.p));
+            } else if (currentTab === 'fiat') {
+                displayCoins = displayCoins.filter(c => c.type === 'fiat');
+            }
+
+            let html = '';
+            displayCoins.forEach(coin => {
+                const isPositive = parseFloat(coin.pch) >= 0;
+                const changeColor = isPositive ? 'var(--accent-cyan)' : 'var(--accent-red)';
+                const iconHtml = coin.icon
+                    ? `<img src="${coin.icon}" style="width:20px; height:20px; border-radius: 50%; object-fit:cover;">`
+                    : `<div style="width:20px; height:20px; border-radius:50%; background:#fff; color:#000; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:10px;">${coin.n[0]}</div>`;
+
+                html += `
+                <div class="coin-item" onclick="location.href='trade.html'">
+                    <div class="coin-left">
+                        <div class="coin-icon" style="background: transparent; overflow:hidden; display:flex; justify-content:center; align-items:center;">
+                            ${iconHtml}
+                        </div>
+                        <div class="coin-name-group">
+                            <span class="coin-symbol">${coin.s}</span>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 16px; align-items: center; margin-left: auto;">
+                        <div class="coin-right">
+                            <div class="coin-price" style="color:var(--text-primary); font-weight:600;">${parseFloat(coin.p) > 1 ? parseFloat(coin.p).toFixed(4) : parseFloat(coin.p).toFixed(4)}</div>
+                            <div class="coin-fiat">$${parseFloat(coin.p) > 1 ? parseFloat(coin.p).toFixed(2) : parseFloat(coin.p).toFixed(4)}</div>
+                        </div>
+                        <div class="change-badge" style="background: ${changeColor}; color: #fff; min-width:70px;">
+                            ${parseFloat(coin.pch) > 0 ? '+' : ''}${parseFloat(coin.pch).toFixed(2)}%
+                        </div>
+                    </div>
+                </div>`;
+            });
+            listContainer.innerHTML = html;
+        }
+
+        // --- Sparkline Utils ---
+        function drawSparkline(svg, history, isPositive) {
+            if (history.length < 2) return;
+
+            const width = 100;
+            const height = 30;
+            const min = Math.min(...history);
+            const max = Math.max(...history);
+            const range = max - min || 1;
+
+            const points = history.map((p, i) => {
+                const x = (i / (history.length - 1)) * width;
+                const y = height - ((p - min) / range) * height; // Invert Y
+                return `${x},${y}`;
+            }).join(' ');
+
+            // Create Path
+            const color = isPositive ? '#00b4c9' : '#f6465d';
+            svg.innerHTML = `<path d="M${points.replace(/,/g, ' ')}" stroke="${color}" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />`;
+        }
+
+        // --- Simulate PKN Trading (0.001 - 0.01) ---
+        function simulatePKNTrading() {
+            setInterval(() => {
+                // Random price between 0.001 and 0.010
+                const newPrice = (Math.random() * (0.01 - 0.001) + 0.001).toFixed(4);
+
+                // Update Coin List Data
+                const coin = coins.find(c => c.s === 'PKNUSDT');
+                if (coin) {
+                    const oldPrice = parseFloat(coin.p);
+                    coin.p = newPrice;
+                    // Calculate change relative to old price for this tick (simplification for demo)
+                    // Or keep 'pch' cumulative? Let's make 'pch' fluctuate
+                    const change = ((newPrice - 0.0045) / 0.0045 * 100).toFixed(2); // relative to base
+                    coin.pch = change > 0 ? `+${change}` : change;
+                }
+
+                // Update Market Card Data
+                const pknCard = marketCards['pkn'];
+                if (pknCard) {
+                    pknCard.history.push(parseFloat(newPrice));
+                    if (pknCard.history.length > 50) pknCard.history.shift();
+
+                    const changeEl = document.getElementById('change-pkn');
+                    const chartEl = document.getElementById('chart-pkn');
+                    const changeVal = ((parseFloat(newPrice) - 0.0045) / 0.0045 * 100);
+
+                    if (changeEl) {
+                        changeEl.innerText = (changeVal >= 0 ? '+' : '') + changeVal.toFixed(2) + '%';
+                        changeEl.style.color = changeVal >= 0 ? 'var(--accent-cyan)' : 'var(--accent-red)';
+                    }
+                    if (chartEl) drawSparkline(chartEl, pknCard.history, changeVal >= 0);
+                }
+
+                // Re-render list if PKN is visible (simple brute force)
+                if (currentTab === 'new' || currentTab === 'gainers' || currentTab === 'hot' || currentTab === 'losers') {
+                    renderList();
+                }
+
+            }, 2000); // Every 2 seconds
+        }
+
+        // --- WebSocket ---
+        function initWebSocket() {
+            // Combine List coins + Market Card icons
+            const listStreams = coins.filter(c => c.s !== 'PKNUSDT').map(c => c.s.toLowerCase() + '@miniTicker');
+            const cardStreams = Object.values(marketCards).filter(m => m.symbol !== 'PKNUSDT').map(m => m.symbol.toLowerCase() + '@miniTicker');
+            const allStreams = [...new Set([...listStreams, ...cardStreams])].join('/');
+
+            // Use combined stream WSS
+            const ws = new WebSocket(`wss://stream.binance.com:9443/ws/${allStreams}`);
+
+            ws.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                const ticker = data;
+                if (!ticker || !ticker.s) return;
+
+                // 1. Update List Data
+                const coin = coins.find(c => c.s === ticker.s);
+                if (coin) {
+                    coin.p = ticker.c;
+                    coin.pch = ((parseFloat(ticker.c) - parseFloat(ticker.o)) / parseFloat(ticker.o) * 100);
+                }
+
+                // 2. Update Market Cards
+                Object.keys(marketCards).forEach(key => {
+                    const card = marketCards[key];
+                    if (card.symbol === ticker.s) {
+                        const price = parseFloat(ticker.c);
+                        const changeConfig = ((price - parseFloat(ticker.o)) / parseFloat(ticker.o) * 100);
+                        const isPositive = changeConfig >= 0;
+
+                        // DOM Updates
+                        const changeEl = document.getElementById(`change-${key}`);
+                        const chartEl = document.getElementById(`chart-${key}`);
+
+                        // Removed priceEl update to hide price
+                        if (changeEl) {
+                            changeEl.innerText = (isPositive ? '+' : '') + changeConfig.toFixed(2) + '%';
+                            changeEl.style.color = isPositive ? 'var(--accent-cyan)' : 'var(--accent-red)';
+                        }
+
+                        // Chart Update
+                        card.history.push(price);
+                        if (card.history.length > 50) card.history.shift();
+                        if (chartEl) drawSparkline(chartEl, card.history, isPositive);
+                    }
+                });
+            };
+
+            // Seed History
+            Object.keys(marketCards).forEach(key => {
+                let base = 1000;
+                if (key === 'pkn') base = 0.0045; // Start base for PKN
+                if (key === 'onchain') base = 3200;
+                if (key === 'stock') base = 135;
+                if (key === 'tradfi') base = 2500;
+
+                for (let i = 0; i < 50; i++) {
+                    const noise = (Math.random() - 0.5) * (base * 0.005);
+                    marketCards[key].history.push(base + noise);
+                }
+                const chartEl = document.getElementById(`chart-${key}`);
+                if (chartEl) drawSparkline(chartEl, marketCards[key].history, Math.random() > 0.5);
+            });
+
+            // Throttle Render
+            setInterval(() => {
+                renderList();
+            }, 1000);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderList();
+            simulatePKNTrading();
+            initWebSocket();
+        });
+    </script>
+</body>
+
+</html>

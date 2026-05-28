@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Transfer</title>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<body>
+
+    <div id="app-container">
+        <!-- Header -->
+        <header class="header" style="justify-content: space-between;">
+            <div style="display: flex; align-items: center; gap: 16px;">
+                <i class="ri-arrow-left-line" style="font-size: 24px; cursor: pointer; color: var(--text-primary);"
+                    onclick="history.back()"></i>
+                <span style="font-size: 18px; font-weight: 600; color: var(--text-primary);">Transfer</span>
+            </div>
+            <div style="display: flex; gap: 16px; font-size: 20px; color: var(--text-primary);">
+                <i class="ri-history-line"></i>
+            </div>
+        </header>
+
+        <div id="content-scroll">
+            <div class="transfer-container">
+
+                <!-- From/To Swap Widget -->
+                <div class="swap-widget">
+                    <!-- From -->
+                    <div class="swap-card" style="padding-bottom: 24px;" onclick="toggleAccountModal()">
+                        <div class="swap-label-group">
+                            <span class="swap-label-sm">From</span>
+                            <span class="swap-value-lg">USDT-M Futures</span>
+                            <span class="swap-sub-val">USDT</span>
+                        </div>
+                        <i class="ri-arrow-down-s-fill" style="color: var(--text-secondary);"></i>
+                    </div>
+
+                    <!-- Swap Button -->
+                    <div class="swap-btn-circle">
+                        <i class="ri-arrow-up-down-line"></i>
+                    </div>
+
+                    <!-- To -->
+                    <div class="swap-card" style="padding-top: 24px;" onclick="toggleAccountModal()">
+                        <div class="swap-label-group">
+                            <span class="swap-label-sm">To</span>
+                            <span class="swap-value-lg">Spot</span>
+                            <span class="swap-sub-val">USDT</span>
+                        </div>
+                        <i class="ri-arrow-down-s-fill" style="color: var(--text-secondary);"></i>
+                    </div>
+                </div>
+
+                <!-- Coin Selector -->
+                <div class="input-label">Coin</div>
+                <div class="input-wrapper" onclick="toggleCoinModal()">
+                    <div class="custom-input" style="display:flex; align-items: center; gap:8px;">
+                        <div
+                            style="width: 20px; height: 20px; background: #2ebd85; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 12px; font-weight: bold;">
+                            T</div>
+                        <span style="font-weight: 600;">USDT</span>
+                        <span style="color: var(--text-secondary);">Tether</span>
+                    </div>
+                    <div class="input-suffix">
+                        <i class="ri-arrow-down-s-fill suffix-icon"></i>
+                    </div>
+                </div>
+
+                <!-- Transfer Amount -->
+                <div class="input-label">Transfer amount</div>
+                <div class="input-wrapper" style="margin-bottom: 8px;">
+                    <input type="text" class="custom-input" placeholder="Enter amount">
+                    <div class="input-suffix">
+                        <span style="font-size: 14px; font-weight: 600; color: var(--text-primary);">USDT</span>
+                        <div class="suffix-divider"></div>
+                        <span class="suffix-text-btn">All</span>
+                    </div>
+                </div>
+
+                <!-- Slider -->
+                <div class="percent-slider-row">
+                    <div class="slider-line"></div>
+                    <div class="slider-dot active"></div>
+                    <div class="slider-dot"></div>
+                    <div class="slider-dot"></div>
+                    <div class="slider-dot"></div>
+                    <div class="slider-dot"></div>
+                </div>
+
+                <!-- Available Info -->
+                <div class="details-group" style="padding: 0; margin-bottom: 0px; cursor: default;">
+                    <div class="details-label" style="font-size: 12px; margin-bottom: 4px;">Available 0.00 USDT</div>
+                    <div class="details-label" style="font-size: 12px;">Remaining trading bonuses 0.00 USDT</div>
+                </div>
+
+                <!-- Warnings -->
+                <div class="warning-red-group">
+                    <div class="warning-red-item">
+                        <span>*</span>
+                        <span>In cross margin mode, transferring funds from your futures account may cause the estimated
+                            liquidation price of your position to move in an unfavorable direction. Please manage
+                            ...</span>
+                        <i class="ri-arrow-down-s-fill" style="color: var(--text-secondary);"></i>
+                    </div>
+                    <div class="warning-red-item">
+                        <span>*</span>
+                        <span>In multi-asset mode for USDT-M Futures, transferring out any margin coins will invalidate
+                            the trading bonus. In single-asset mode, transferring out non-USDT margin coins will not
+                            invalid...</span>
+                        <i class="ri-arrow-down-s-fill" style="color: var(--text-secondary);"></i>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Confirm Button Footer -->
+        <div class="withdraw-footer" style="padding-top: 10px;">
+            <button class="action-btn disabled">Confirm</button>
+        </div>
+
+        <!-- Coin Select Modal -->
+        <div class="modal-overlay" id="coinModal" style="display: none;">
+            <div class="bottom-sheet" style="height: 85vh; padding-top: 20px;">
+                <div class="sheet-handle-bar"></div>
+
+                <!-- Search Row -->
+                <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 16px;">
+                    <div class="search-bar" style="background: var(--search-bg); height: 40px;">
+                        <i class="ri-search-line"></i>
+                        <input type="text" placeholder="Search">
+                    </div>
+                    <span style="color: var(--accent-cyan); font-size: 14px; font-weight: 500; cursor: pointer;"
+                        onclick="toggleCoinModal()">Cancel</span>
+                </div>
+
+                <!-- List Header -->
+                <div
+                    style="display: flex; justify-content: space-between; padding: 0 4px 12px; font-size: 12px; color: var(--text-secondary);">
+                    <span>Coin</span>
+                    <span style="display: flex; align-items: center; gap: 4px;">Assets <i class="ri-expand-up-down-fill"
+                            style="font-size: 10px;"></i></span>
+                </div>
+
+                <div class="network-list" style="overflow-y: constant; padding-bottom: 40px;">
+                    <!-- USDT -->
+                    <div class="coin-item" style="padding: 12px 4px;">
+                        <div class="coin-left">
+                            <div class="coin-icon" style="width: 32px; height: 32px; background: transparent;">
+                                <img src="https://assets.coingecko.com/coins/images/325/standard/Tether.png"
+                                    style="width: 100%; border-radius: 50%;">
+                            </div>
+                            <div class="coin-name-group"
+                                style="flex-direction: column; align-items: flex-start; gap: 2px;">
+                                <span class="coin-symbol" style="font-size: 15px;">USDT</span>
+                                <span class="coin-pair" style="font-size: 12px;">Tether</span>
+                            </div>
+                        </div>
+                        <div class="coin-right">
+                            <div class="coin-price" style="font-size: 15px;">0.00</div>
+                        </div>
+                    </div>
+
+                    <!-- BGB -->
+                    <div class="coin-item" style="padding: 12px 4px;">
+                        <div class="coin-left">
+                            <div class="coin-icon" style="width: 32px; height: 32px; background: transparent;">
+                                <img src="https://assets.coingecko.com/coins/images/279/standard/ethereum.png"
+                                    style="width: 100%; border-radius: 50%; opacity:0; background: #00daca;"
+                                    onerror="this.style.opacity=1; this.src='https://ui-avatars.com/api/?name=BG&background=00daca&color=fff'">
+                            </div>
+                            <div class="coin-name-group"
+                                style="flex-direction: column; align-items: flex-start; gap: 2px;">
+                                <span class="coin-symbol" style="font-size: 15px;">BGB</span>
+                                <span class="coin-pair" style="font-size: 12px;">Bitget Token</span>
+                            </div>
+                        </div>
+                        <div class="coin-right">
+                            <div class="coin-price" style="font-size: 15px;">0.00</div>
+                        </div>
+                    </div>
+
+                    <!-- BTC -->
+                    <div class="coin-item" style="padding: 12px 4px;">
+                        <div class="coin-left">
+                            <div class="coin-icon" style="width: 32px; height: 32px; background: transparent;">
+                                <img src="https://assets.coingecko.com/coins/images/1/standard/bitcoin.png"
+                                    style="width: 100%; border-radius: 50%;">
+                            </div>
+                            <div class="coin-name-group"
+                                style="flex-direction: column; align-items: flex-start; gap: 2px;">
+                                <span class="coin-symbol" style="font-size: 15px;">BTC</span>
+                                <span class="coin-pair" style="font-size: 12px;">Bitcoin</span>
+                            </div>
+                        </div>
+                        <div class="coin-right">
+                            <div class="coin-price" style="font-size: 15px;">0.00</div>
+                        </div>
+                    </div>
+
+                    <!-- ETH -->
+                    <div class="coin-item" style="padding: 12px 4px;">
+                        <div class="coin-left">
+                            <div class="coin-icon" style="width: 32px; height: 32px; background: transparent;">
+                                <img src="https://assets.coingecko.com/coins/images/279/standard/ethereum.png"
+                                    style="width: 100%; border-radius: 50%;">
+                            </div>
+                            <div class="coin-name-group"
+                                style="flex-direction: column; align-items: flex-start; gap: 2px;">
+                                <span class="coin-symbol" style="font-size: 15px;">ETH</span>
+                                <span class="coin-pair" style="font-size: 12px;">Ethereum</span>
+                            </div>
+                        </div>
+                        <div class="coin-right">
+                            <div class="coin-price" style="font-size: 15px;">0.00</div>
+                        </div>
+                    </div>
+
+                    <!-- SOL -->
+                    <div class="coin-item" style="padding: 12px 4px;">
+                        <div class="coin-left">
+                            <div class="coin-icon" style="width: 32px; height: 32px; background: transparent;">
+                                <img src="https://assets.coingecko.com/coins/images/4128/standard/solana.png"
+                                    style="width: 100%; border-radius: 50%;">
+                            </div>
+                            <div class="coin-name-group"
+                                style="flex-direction: column; align-items: flex-start; gap: 2px;">
+                                <span class="coin-symbol" style="font-size: 15px;">SOL</span>
+                                <span class="coin-pair" style="font-size: 12px;">Solana</span>
+                            </div>
+                        </div>
+                        <div class="coin-right">
+                            <div class="coin-price" style="font-size: 15px;">0.00</div>
+                        </div>
+                    </div>
+
+                    <!-- XRP -->
+                    <div class="coin-item" style="padding: 12px 4px;">
+                        <div class="coin-left">
+                            <div class="coin-icon" style="width: 32px; height: 32px; background: transparent;">
+                                <img src="https://assets.coingecko.com/coins/images/44/standard/xrp-symbol-white-128.png"
+                                    style="width: 100%; border-radius: 50%;">
+                            </div>
+                            <div class="coin-name-group"
+                                style="flex-direction: column; align-items: flex-start; gap: 2px;">
+                                <span class="coin-symbol" style="font-size: 15px;">XRP</span>
+                                <span class="coin-pair" style="font-size: 12px;">XRP</span>
+                            </div>
+                        </div>
+                        <div class="coin-right">
+                            <div class="coin-price" style="font-size: 15px;">0.00</div>
+                        </div>
+                    </div>
+
+                    <!-- PEPE -->
+                    <div class="coin-item" style="padding: 12px 4px;">
+                        <div class="coin-left">
+                            <div class="coin-icon" style="width: 32px; height: 32px; background: transparent;">
+                                <img src="https://assets.coingecko.com/coins/images/29850/standard/pepe-token.jpeg"
+                                    style="width: 100%; border-radius: 50%;">
+                            </div>
+                            <div class="coin-name-group"
+                                style="flex-direction: column; align-items: flex-start; gap: 2px;">
+                                <span class="coin-symbol" style="font-size: 15px;">PEPE</span>
+                                <span class="coin-pair" style="font-size: 12px;">Pepe</span>
+                            </div>
+                        </div>
+                        <div class="coin-right">
+                            <div class="coin-price" style="font-size: 15px;">0.00</div>
+                        </div>
+                    </div>
+                    <!-- USDC -->
+                    <div class="coin-item" style="padding: 12px 4px;">
+                        <div class="coin-left">
+                            <div class="coin-icon" style="width: 32px; height: 32px; background: transparent;">
+                                <img src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png"
+                                    style="width: 100%; border-radius: 50%;">
+                            </div>
+                            <div class="coin-name-group"
+                                style="flex-direction: column; align-items: flex-start; gap: 2px;">
+                                <span class="coin-symbol" style="font-size: 15px;">USDC</span>
+                                <span class="coin-pair" style="font-size: 12px;">USD Coin</span>
+                            </div>
+                        </div>
+                        <div class="coin-right">
+                            <div class="coin-price" style="font-size: 15px;">0.00</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Account Select Modal -->
+        <div class="modal-overlay" id="accountModal" style="display: none;">
+            <div class="bottom-sheet">
+                <div class="sheet-handle-bar"></div>
+
+                <div class="sheet-header-title">
+                    Select account
+                    <!-- No close button in screenshot, probably tap outside or handle -->
+                </div>
+
+                <div class="account-list">
+                    <div class="account-item disabled">
+                        Spot
+                    </div>
+                    <div class="account-item">
+                        OTC account
+                    </div>
+                    <div class="account-item selected">
+                        USDT-M Futures
+                        <i class="ri-check-line" style="font-size: 20px; color: var(--accent-cyan);"></i>
+                    </div>
+                    <div class="account-item">
+                        USDC-M Futures
+                    </div>
+                    <div class="account-item">
+                        Coin-M Futures
+                    </div>
+                    <div class="account-item">
+                        Cross margin (spot)
+                    </div>
+                    <div class="account-item">
+                        Isolated margin (spot)
+                    </div>
+                </div>
+
+                <div style="height: 20px;"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function toggleCoinModal() {
+            const modal = document.getElementById('coinModal');
+            if (modal.style.display === 'none') {
+                modal.style.display = 'flex';
+            } else {
+                modal.style.display = 'none';
+            }
+        }
+
+        function toggleAccountModal() {
+            const modal = document.getElementById('accountModal');
+            if (modal.style.display === 'none') {
+                modal.style.display = 'flex';
+            } else {
+                modal.style.display = 'none';
+            }
+        }
+
+        // Close modal when clicking on overlay
+        document.querySelectorAll('.modal-overlay').forEach(modal => {
+            modal.addEventListener('click', function (e) {
+                if (e.target === this) {
+                    this.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

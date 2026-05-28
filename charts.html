@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>PAkNero/USDT Chart</title>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <link rel="stylesheet" href="trade.css">
+    <style>
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.show {
+            display: block;
+            opacity: 1;
+        }
+
+        .bottom-sheet {
+            position: fixed;
+            bottom: -100%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            background: #141414;
+            border-radius: 16px 16px 0 0;
+            z-index: 2001;
+            padding: 24px 16px;
+            transition: bottom 0.3s ease;
+        }
+
+        .bottom-sheet.show {
+            bottom: 0;
+        }
+
+        .sheet-handle {
+            width: 40px;
+            height: 4px;
+            background: #333;
+            border-radius: 2px;
+            margin: -12px auto 20px;
+        }
+
+        .sheet-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            color: var(--text-primary);
+        }
+
+        .tf-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .tf-grid-item {
+            background: #1a1a1a;
+            border: 1px solid #222;
+            border-radius: 8px;
+            padding: 12px 0;
+            text-align: center;
+            font-size: 14px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tf-grid-item:active {
+            background: #252525;
+            border-color: #444;
+        }
+
+        .sheet-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 16px;
+            border-top: 1px solid #222;
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+
+        .main-chart-area {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            background: #000;
+            overflow: hidden;
+            cursor: grab;
+        }
+
+        .main-chart-area:active {
+            cursor: grabbing;
+        }
+
+        #candle-svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .price-scale-labels {
+            position: absolute;
+            right: 5px;
+            top: 0;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px 0;
+            pointer-events: none;
+        }
+
+        .price-scale-labels span {
+            font-size: 10px;
+            color: #666;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 2px 4px;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="app-container">
+        <header class="charts-header">
+            <div class="header-left">
+                <i class="ri-arrow-left-line" onclick="history.back()"></i>
+                <div class="pair-name">PAkNero/USDT <i class="ri-arrow-down-s-fill" style="font-size: 14px;"></i></div>
+            </div>
+            <div class="header-right">
+                <i class="ri-star-line"></i>
+                <i class="ri-file-list-2-line"></i>
+                <i class="ri-notification-3-line"></i>
+                <i class="ri-share-forward-line"></i>
+            </div>
+        </header>
+
+        <div id="content-scroll" style="padding-bottom: 110px;">
+            <div class="sub-header-tabs">
+                <div class="sub-header-tab active">Chart</div>
+                <div class="sub-header-tab">Data</div>
+                <div class="sub-header-tab">Square <span
+                        style="font-size: 8px; vertical-align: top; color: var(--accent-cyan);">●</span></div>
+                <div class="sub-header-tab">About</div>
+            </div>
+
+            <div class="price-container">
+                <div class="price-main">
+                    <div class="current-price" id="big-price">0.0050</div>
+                    <div class="price-meta price-sub">
+                        <span class="approx-usd fiat">≈$0.005</span>
+                        <span class="percent-change-down">-0.76%</span>
+                    </div>
+                    <div class="platform-token-badge">Platform token</div>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <span class="stat-label">24h high</span>
+                        <span class="stat-value">0.0065</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">24h low</span>
+                        <span class="stat-value">0.0035</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">24h Vol (BGB)</span>
+                        <span class="stat-value">8.42M</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">24h Turnover (USDT)</span>
+                        <span class="stat-value">29.92M</span>
+                    </div>
+                </div>
+            </div>
+
+            <div
+                style="padding: 0 16px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--text-secondary);">
+                <i class="ri-megaphone-line"></i>
+                <span style="flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">XRP ETF
+                    Experiences First Net Outflow in 36 Days</span>
+                <i class="ri-close-line"></i>
+            </div>
+
+            <div class="timeframe-bar">
+                <div class="tf-item">1m</div>
+                <div class="tf-item">15m</div>
+                <div class="tf-item">1h</div>
+                <div class="tf-item">4h</div>
+                <div class="tf-item active">1D</div>
+                <div class="tf-item" id="more-tf">More <i class="ri-arrow-down-s-fill" style="font-size: 10px;"></i>
+                </div>
+                <div style="flex: 1;"></div>
+                <i class="ri-edit-line" style="color: var(--text-secondary);"></i>
+                <i class="ri-bar-chart-2-line" style="color: var(--text-secondary);"></i>
+            </div>
+
+            <div style="padding: 4px 16px; font-size: 10px; display: flex; gap: 10px;">
+                <span style="color: var(--ma5); font-weight: 600;">MA(5): 0.0051</span>
+                <span style="color: var(--ma10); font-weight: 600;">MA(10): 0.0052</span>
+                <span style="color: var(--ma20); font-weight: 600;">MA(20): 0.0049</span>
+            </div>
+
+            <div class="chart-wrapper" style="position: relative;">
+                <div class="main-chart-area">
+                    <svg id="candle-svg" viewBox="0 0 400 200" preserveAspectRatio="none">
+                        <g id="candle-container"></g>
+                        <g id="ma-lines-container"></g>
+                        <g id="sub-indicator-container"></g>
+                        <!-- <g id="sub-indicator-labels" style="font-size: 8px; font-family: monospace;"></g> REMOVED -->
+                        <g id="price-bubble-container"></g>
+                        <g id="high-low-markers"></g>
+                    </svg>
+                    <div class="price-scale-labels" id="price-scale-labels">
+                        <span>100.000</span>
+                        <span>95.000</span>
+                        <span>90.000</span>
+                        <span>85.000</span>
+                        <span>80.000</span>
+                    </div>
+                    <div id="sub-indicator-overlay"
+                        style="position: absolute; left: 8px; top: 310px; font-size: 10px; font-family: monospace; color: #666; pointer-events: none;">
+                    </div>
+                </div>
+                <div class="chart-watermark">Bitget</div>
+            </div>
+
+            <div class="volume-labels">
+                <span>VOL: 7.2M</span>
+                <span style="color: var(--ma5);">MA(5): 10.69M</span>
+                <span style="color: var(--ma10);">MA(10): 11.38M</span>
+            </div>
+
+            <div class="indicators-bar">
+                <div class="ind-group"
+                    style="display: flex; gap: 12px; align-items: center; border-right: 1px solid #333; padding-right: 12px;">
+                    <span class="indicator-item ind-item active">MA</span>
+                    <span class="indicator-item ind-item">EMA</span>
+                    <span class="indicator-item ind-item">BOLL</span>
+                    <span class="indicator-item ind-item">SAR</span>
+                    <span class="indicator-item ind-item">AVL</span>
+                </div>
+                <div style="display: flex; gap: 12px; align-items: center; flex: 1;">
+                    <span class="indicator-item sub-item active" data-ind="VOL">VOL</span>
+                    <span class="indicator-item sub-item" data-ind="MACD">MACD</span>
+                    <span class="indicator-item sub-item" data-ind="KDJ">KDJ</span>
+                    <span class="indicator-item sub-item" data-ind="RSI">RSI</span>
+                </div>
+                <i class="ri-expand-up-down-line" style="color: var(--accent-cyan); font-size: 14px;"></i>
+                <i class="ri-bar-chart-box-line" style="color: var(--text-secondary);"></i>
+            </div>
+
+            <div class="time-range-stats">
+                <div class="range-item">
+                    <span class="range-label">Today</span>
+                    <span class="range-value" id="val-today" style="color: var(--accent-red);">-1.37%</span>
+                </div>
+                <div class="range-item">
+                    <span class="range-label">7 days</span>
+                    <span class="range-value" id="val-7d" style="color: var(--accent-green);">+1.18%</span>
+                </div>
+                <div class="range-item">
+                    <span class="range-label">30 days</span>
+                    <span class="range-value" id="val-30d" style="color: var(--accent-red);">-0.82%</span>
+                </div>
+                <div class="range-item">
+                    <span class="range-label">90 days</span>
+                    <span class="range-value" id="val-90d" style="color: var(--accent-red);">-38.14%</span>
+                </div>
+                <div class="range-item">
+                    <span class="range-label">180 days</span>
+                    <span class="range-value" id="val-180d" style="color: var(--accent-red);">-21.88%</span>
+                </div>
+            </div>
+
+            <div class="orderbook-tabs">
+                <div class="ob-tab active">Order book</div>
+                <div class="ob-tab">Depth</div>
+                <div class="ob-tab">Trades</div>
+            </div>
+
+            <div class="buy-sell-ratio-wrap">
+                <div class="ratio-labels">
+                    <span class="teal-text" style="color: var(--accent-cyan);">B 29%</span>
+                    <span class="red-text" style="color: var(--accent-red);">71% S</span>
+                </div>
+                <div class="ratio-bar-bg sent-track-wide"
+                    style="display: flex; height: 3px; border-radius: 2px; overflow: hidden;">
+                    <div style="background: var(--accent-cyan); flex: 29;"></div>
+                    <div style="background: var(--accent-red); flex: 71;"></div>
+                </div>
+            </div>
+
+            <div class="ob-header-row" style="gap: 8px; padding-bottom: 8px;">
+                <div style="flex: 1; display: flex; justify-content: space-between;">
+                    <span>Qty</span>
+                    <span>Bid</span>
+                </div>
+                <div style="flex: 1; display: flex; justify-content: space-between;">
+                    <span>Ask</span>
+                    <div style="display: flex; align-items: center; gap: 6px;">
+                        <span>Qty</span>
+                        <div
+                            style="background: #222; padding: 1px 4px; border-radius: 2px; display: flex; align-items: center;">
+                            0.01 <i class="ri-arrow-down-s-fill"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="live-book"></div>
+        </div>
+
+        <div class="bottom-action-bar">
+            <div class="action-nav">
+                <div class="action-nav-item">
+                    <i class="ri-more-fill"></i>
+                    <span>More</span>
+                </div>
+                <div class="action-nav-item">
+                    <i class="ri-funds-line"></i>
+                    <span>Futures</span>
+                </div>
+                <div class="action-nav-item">
+                    <i class="ri-robot-2-line"></i>
+                    <span>Bot</span>
+                </div>
+                <div class="action-nav-item">
+                    <i class="ri-exchange-dollar-line"></i>
+                    <span>Margin</span>
+                </div>
+            </div>
+            <div class="trade-btn">Trade</div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="tf-overlay"></div>
+    <div class="bottom-sheet" id="tf-sheet">
+        <div class="sheet-handle"></div>
+        <div class="sheet-title">Time period</div>
+        <div class="tf-grid">
+            <div class="tf-grid-item">1s</div>
+            <div class="tf-grid-item">2m</div>
+            <div class="tf-grid-item">3m</div>
+            <div class="tf-grid-item">5m</div>
+            <div class="tf-grid-item">30m</div>
+            <div class="tf-grid-item">2h</div>
+            <div class="tf-grid-item">6h</div>
+            <div class="tf-grid-item">8h</div>
+            <div class="tf-grid-item">12h</div>
+            <div class="tf-grid-item">2D</div>
+            <div class="tf-grid-item">3D</div>
+            <div class="tf-grid-item">5D</div>
+            <div class="tf-grid-item">1W</div>
+            <div class="tf-grid-item">1M</div>
+            <div class="tf-grid-item">3M</div>
+        </div>
+        <div class="sheet-footer">
+            <span>Select your preferred intervals</span>
+            <i class="ri-arrow-right-s-line"></i>
+        </div>
+    </div>
+
+    <!-- Live Trading & Order Book Simulation -->
+    <script>
+        function runSimulation() {
+            const priceEl = document.getElementById('big-price');
+            const bookContainer = document.getElementById('live-book');
+            const candleContainer = document.getElementById('candle-container');
+            const indicatorContainer = document.getElementById('ma-lines-container');
+            const svg = document.getElementById('candle-svg');
+            const chartArea = document.querySelector('.main-chart-area');
+
+            let currentPrice = 0.0095;
+            let candles = [];
+            const maxCandles = 100;
+            let candleGap = 10;
+            let candleWidth = 7;
+
+            let currentMainIndicator = 'MA';
+            let currentSubIndicator = 'VOL';
+
+            let viewBoxX = 0;
+            let viewBoxW = 400;
+            let isDragging = false;
+            let startX = 0;
+            let initialX = 0;
+
+            let minP = 0.0010;
+            let maxP = 0.0100;
+            const mapY = (p) => 200 - ((p - minP) / (Math.max(maxP - minP, 0.0000001)) * 160 + 20);
+
+            function updateYScale() {
+                const startIdx = Math.max(0, Math.floor(viewBoxX / candleGap));
+                const endIdx = Math.min(candles.length, Math.ceil((viewBoxX + viewBoxW) / candleGap));
+
+                let localMin = Infinity;
+                let localMax = -Infinity;
+
+                for (let i = startIdx; i < endIdx; i++) {
+                    const c = candles[i];
+                    if (c.high > localMax) localMax = c.high;
+                    if (c.low < localMin) localMin = c.low;
+                }
+
+                const padding = (localMax - localMin) * 0.15 || 0.0005;
+                minP = localMin - padding;
+                maxP = localMax + padding;
+            }
+
+            function initCandles() {
+                let lastClose = 0.0095;
+                for (let i = 0; i < maxCandles; i++) {
+                    const open = lastClose;
+                    const close = Math.max(0.001, open + (Math.random() - 0.5) * 0.0005); // Smaller volatility
+                    const high = Math.max(open, close) + Math.random() * 0.0002;
+                    const low = Math.max(0.0001, Math.min(open, close) - Math.random() * 0.0002);
+                    const vol = Math.random() * 1000 + 100;
+                    candles.push({ open, close, high, low, vol });
+                    lastClose = close;
+                }
+                viewBoxX = (maxCandles * candleGap) - 400;
+                drawChart();
+            }
+
+            function drawIndicators() {
+                indicatorContainer.innerHTML = '';
+                if (!currentMainIndicator) return;
+
+                if (currentMainIndicator === 'MA') {
+                    drawMA(5, 'var(--ma5)');
+                    drawMA(10, 'var(--ma10)');
+                    drawMA(20, 'var(--ma20)');
+                } else if (currentMainIndicator === 'EMA') {
+                    drawEMA(7, '#ff00ff');
+                    drawEMA(25, '#00ffff');
+                } else if (currentMainIndicator === 'BOLL') {
+                    drawBOLL(20, 2);
+                } else if (currentMainIndicator === 'SAR') {
+                    drawSAR();
+                } else if (currentMainIndicator === 'AVL') {
+                    drawAVL();
+                }
+            }
+
+            function drawMA(period, color) {
+                let points = [];
+                for (let i = period - 1; i < candles.length; i++) {
+                    let sum = 0;
+                    for (let j = 0; j < period; j++) {
+                        sum += candles[i - j].close;
+                    }
+                    const avg = sum / period;
+                    points.push(`${i * candleGap + candleWidth / 2},${mapY(avg)}`);
+                }
+                if (points.length > 0) {
+                    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                    path.setAttribute("d", "M" + points.join(" L"));
+                    path.setAttribute("fill", "none");
+                    path.setAttribute("stroke", color);
+                    path.setAttribute("stroke-width", "1");
+                    indicatorContainer.appendChild(path);
+                }
+            }
+
+            function drawEMA(period, color) {
+                let points = [];
+                let k = 2 / (period + 1);
+                let ema = candles[0].close;
+                for (let i = 0; i < candles.length; i++) {
+                    ema = candles[i].close * k + ema * (1 - k);
+                    points.push(`${i * candleGap + candleWidth / 2},${mapY(ema)}`);
+                }
+                const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                path.setAttribute("d", "M" + points.join(" L"));
+                path.setAttribute("fill", "none");
+                path.setAttribute("stroke", color);
+                path.setAttribute("stroke-width", "1");
+                indicatorContainer.appendChild(path);
+            }
+
+            function drawBOLL(period, stdDev) {
+                let midPoints = [];
+                let upperPoints = [];
+                let lowerPoints = [];
+
+                for (let i = period - 1; i < candles.length; i++) {
+                    let sum = 0;
+                    for (let j = 0; j < period; j++) sum += candles[i - j].close;
+                    const sma = sum / period;
+
+                    let sqDiffSum = 0;
+                    for (let j = 0; j < period; j++) sqDiffSum += Math.pow(candles[i - j].close - sma, 2);
+                    const sd = Math.sqrt(sqDiffSum / period);
+
+                    const x = i * candleGap + candleWidth / 2;
+                    midPoints.push(`${x},${mapY(sma)}`);
+                    upperPoints.push(`${x},${mapY(sma + sd * stdDev)}`);
+                    lowerPoints.push(`${x},${mapY(sma - sd * stdDev)}`);
+                }
+
+                const createPath = (pts, color) => {
+                    const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                    p.setAttribute("d", "M" + pts.join(" L"));
+                    p.setAttribute("fill", "none");
+                    p.setAttribute("stroke", color);
+                    p.setAttribute("stroke-width", "0.8");
+                    if (color === '#666') p.setAttribute("stroke-dasharray", "2,2");
+                    return p;
+                };
+
+                indicatorContainer.appendChild(createPath(midPoints, '#f7b500'));
+                indicatorContainer.appendChild(createPath(upperPoints, '#666'));
+                indicatorContainer.appendChild(createPath(lowerPoints, '#666'));
+            }
+
+            function drawSAR() {
+                let sar = candles[0].low;
+                let isUp = true;
+                let ep = candles[0].high;
+                let af = 0.02;
+
+                for (let i = 1; i < candles.length; i++) {
+                    const x = i * candleGap + candleWidth / 2;
+                    const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                    circle.setAttribute("cx", x);
+                    circle.setAttribute("cy", mapY(sar));
+                    circle.setAttribute("r", "1.5");
+                    circle.setAttribute("fill", isUp ? 'var(--accent-cyan)' : 'var(--accent-red)');
+                    indicatorContainer.appendChild(circle);
+
+                    sar = sar + af * (ep - sar);
+                    if (isUp) {
+                        if (candles[i].low < sar) {
+                            isUp = false;
+                            sar = ep;
+                            ep = candles[i].low;
+                            af = 0.02;
+                        } else {
+                            if (candles[i].high > ep) {
+                                ep = candles[i].high;
+                                af = Math.min(af + 0.02, 0.2);
+                            }
+                        }
+                    } else {
+                        if (candles[i].high > sar) {
+                            isUp = true;
+                            sar = ep;
+                            ep = candles[i].high;
+                            af = 0.02;
+                        } else {
+                            if (candles[i].low < ep) {
+                                ep = candles[i].low;
+                                af = Math.min(af + 0.02, 0.2);
+                            }
+                        }
+                    }
+                }
+            }
+
+            function drawAVL() {
+                let sum = 0;
+                let points = [];
+                for (let i = 0; i < candles.length; i++) {
+                    sum += candles[i].close;
+                    const avg = sum / (i + 1);
+                    points.push(`${i * candleGap + candleWidth / 2},${mapY(avg)}`);
+                }
+                const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                path.setAttribute("d", "M" + points.join(" L"));
+                path.setAttribute("fill", "none");
+                path.setAttribute("stroke", "#fff");
+                path.setAttribute("stroke-width", "1");
+                path.setAttribute("stroke-dasharray", "4,2");
+                indicatorContainer.appendChild(path);
+            }
+
+            function drawChart() {
+                updateYScale();
+
+                const mainHeight = currentSubIndicator ? 140 : 200;
+                // Re-map Y function for main chart area
+                const mapY_Main = (p) => mainHeight - ((p - minP) / (Math.max(maxP - minP, 0.0000001)) * (mainHeight * 0.8) + (mainHeight * 0.1));
+
+                // Clear
+                candleContainer.innerHTML = '';
+                indicatorContainer.innerHTML = '';
+                const subContainer = document.getElementById('sub-indicator-container');
+                subContainer.innerHTML = '';
+                // document.getElementById('sub-indicator-labels').innerHTML = ''; // Removed
+
+                // Draw Candles
+                candles.forEach((c, i) => {
+                    const x = i * candleGap;
+                    const color = c.close >= c.open ? 'var(--accent-cyan)' : 'var(--accent-red)';
+                    const yOpen = mapY_Main(c.open);
+                    const yClose = mapY_Main(c.close);
+                    const yHigh = mapY_Main(c.high);
+                    const yLow = mapY_Main(c.low);
+
+                    const wick = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                    wick.setAttribute("x1", x + (candleWidth / 2));
+                    wick.setAttribute("x2", x + (candleWidth / 2));
+                    wick.setAttribute("y1", yHigh);
+                    wick.setAttribute("y2", yLow);
+                    wick.setAttribute("stroke", color);
+                    wick.setAttribute("stroke-width", "1");
+                    candleContainer.appendChild(wick);
+
+                    const body = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+                    body.setAttribute("x", x);
+                    body.setAttribute("y", Math.min(yOpen, yClose));
+                    body.setAttribute("width", candleWidth);
+                    body.setAttribute("height", Math.max(Math.abs(yOpen - yClose), 1));
+                    body.setAttribute("fill", color);
+                    candleContainer.appendChild(body);
+                });
+
+                // Override mapY for indicators to align with new main height
+                drawIndicators(mapY_Main);
+                drawSubIndicators();
+
+                drawPriceBubble(mapY_Main);
+                drawHighLowMarkers(mapY_Main);
+                updatePriceScaleLabels();
+                svg.setAttribute('viewBox', `${viewBoxX} 0 ${viewBoxW} 200`);
+            }
+
+            function drawIndicators(mapFn) { // Helper to pass custom map functions
+                indicatorContainer.innerHTML = '';
+                if (!currentMainIndicator) return;
+                // Wrapper to use passed mapFn inside original draw functions without refactoring all of them deeply
+                // Actually implementing inline for brevity or updating refs
+                const _drawLine = (pts, color) => {
+                    if (pts.length === 0) return;
+                    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                    path.setAttribute("d", "M" + pts.join(" L"));
+                    path.setAttribute("fill", "none");
+                    path.setAttribute("stroke", color);
+                    path.setAttribute("stroke-width", "1");
+                    indicatorContainer.appendChild(path);
+                }
+
+                const _getPoints = (period, fn) => {
+                    let pts = [];
+                    // ... calculating logic reused but applying mapFn
+                    // Simplest: Refactor original draw functions to accept mapFn or just reimplement minimal logic here
+                };
+                // For safety and correctness, let's just make the original functions take an optional mapY argument
+                // But since we can't easily change function arguments in other chunks without replacing them, 
+                // we will rely on a closure or updating the global mapY reference? 
+                // A better way: Pass mapFn to specific draw functions below:
+
+                if (currentMainIndicator === 'MA') {
+                    drawMA(5, 'var(--ma5)', mapFn);
+                    drawMA(10, 'var(--ma10)', mapFn);
+                    drawMA(20, 'var(--ma20)', mapFn);
+                } else if (currentMainIndicator === 'EMA') {
+                    drawEMA(7, '#ff00ff', mapFn);
+                    drawEMA(25, '#00ffff', mapFn);
+                } else if (currentMainIndicator === 'BOLL') {
+                    drawBOLL(20, 2, mapFn);
+                } else if (currentMainIndicator === 'SAR') {
+                    drawSAR(mapFn);
+                } else if (currentMainIndicator === 'AVL') {
+                    drawAVL(mapFn);
+                }
+            }
+
+            function drawSubIndicators() {
+                const subContainer = document.getElementById('sub-indicator-container');
+                const labelOverlay = document.getElementById('sub-indicator-overlay');
+
+                labelOverlay.textContent = ''; // Clear label
+                if (!currentSubIndicator) return;
+
+                // Sub chart area: y = 150 to 200
+                const topY = 150;
+                const botY = 200;
+                const h = botY - topY;
+
+                // Separator line
+                const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                line.setAttribute("x1", viewBoxX);
+                line.setAttribute("y1", topY);
+                line.setAttribute("x2", viewBoxX + viewBoxW * 2); // Extend far enough
+                line.setAttribute("y2", topY);
+                line.setAttribute("stroke", "#333");
+                line.setAttribute("stroke-width", "0.5");
+                subContainer.appendChild(line);
+
+                if (currentSubIndicator === 'VOL') {
+                    // Normalize volume
+                    let maxVol = 0;
+                    candles.forEach(c => { if (c.vol > maxVol) maxVol = c.vol; });
+
+                    candles.forEach((c, i) => {
+                        const x = i * candleGap;
+                        const barH = (c.vol / (maxVol || 1)) * (h - 5);
+                        const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+                        rect.setAttribute("x", x);
+                        rect.setAttribute("y", botY - barH);
+                        rect.setAttribute("width", candleWidth);
+                        rect.setAttribute("height", barH);
+                        rect.setAttribute("fill", c.close >= c.open ? 'var(--accent-cyan)' : 'var(--accent-red)');
+                        subContainer.appendChild(rect);
+                    });
+
+                    // Label
+                    labelOverlay.textContent = `VOL (20)`;
+                }
+                else if (currentSubIndicator === 'MACD') {
+                    // Calc MACD
+                    let ema12 = calcEMA(12);
+                    let ema26 = calcEMA(26);
+                    let dif = ema12.map((v, i) => v - ema26[i]);
+                    let dea = calcEMA_Array(dif, 9);
+                    let macd = dif.map((v, i) => (v - dea[i]) * 2);
+
+                    // Min/Max for scaling
+                    let minVal = Infinity, maxVal = -Infinity;
+                    // Slice visible? For improved scaling, but here global
+                    dif.forEach(v => { if (v < minVal) minVal = v; if (v > maxVal) maxVal = v; });
+                    dea.forEach(v => { if (v < minVal) minVal = v; if (v > maxVal) maxVal = v; });
+                    macd.forEach(v => { if (v < minVal) minVal = v; if (v > maxVal) maxVal = v; });
+
+                    // Symmetric scale around 0
+                    let range = Math.max(Math.abs(minVal), Math.abs(maxVal)) || 0.001;
+
+                    const mapSub = (v) => topY + h / 2 - (v / range) * (h / 2 - 2);
+
+                    const pathDif = [];
+                    const pathDea = [];
+
+                    dif.forEach((v, i) => {
+                        pathDif.push(`${i * candleGap + candleWidth / 2},${mapSub(v)}`);
+                        pathDea.push(`${i * candleGap + candleWidth / 2},${mapSub(dea[i])}`);
+
+                        // Bar
+                        const barH = Math.abs(macd[i] / range) * (h / 2 - 2);
+                        const isUp = macd[i] >= 0;
+                        const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+                        rect.setAttribute("x", i * candleGap + (candleWidth / 2) - 1);
+                        rect.setAttribute("y", isUp ? topY + h / 2 - barH : topY + h / 2);
+                        rect.setAttribute("width", 2);
+                        rect.setAttribute("height", barH);
+                        rect.setAttribute("fill", macd[i] > 0 ? 'var(--accent-cyan)' : 'var(--accent-red)');
+                        //subContainer.appendChild(rect); // Bars can be added if desired
+
+                        // Standard Lines Style MACD Bars (usually sticking from 0)
+                        const x = i * candleGap + candleWidth / 2;
+                        const y0 = mapSub(0);
+                        const y1 = mapSub(macd[i]);
+                        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                        line.setAttribute("x1", x);
+                        line.setAttribute("y1", y0);
+                        line.setAttribute("x2", x);
+                        line.setAttribute("y2", y1);
+                        line.setAttribute("stroke", macd[i] >= 0 ? 'var(--accent-cyan)' : 'var(--accent-red)');
+                        line.setAttribute("stroke-width", "2");
+                        subContainer.appendChild(line);
+                    });
+
+                    const p1 = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                    p1.setAttribute("d", "M" + pathDif.join(" L"));
+                    p1.setAttribute("stroke", "#f0b90b"); // Yellow
+                    p1.setAttribute("fill", "none");
+                    subContainer.appendChild(p1);
+
+                    const p2 = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                    p2.setAttribute("d", "M" + pathDea.join(" L"));
+                    p2.setAttribute("stroke", "#ff00ff"); // Purple
+                    p2.setAttribute("fill", "none");
+                    subContainer.appendChild(p2);
+
+                    // Label
+                    labelOverlay.textContent = `MACD(12,26,9)`;
+                }
+                else if (currentSubIndicator === 'RSI') {
+                    // Calc RSI(14)
+                    let rsi = calcRSI(14);
+
+                    const mapSub = (v) => botY - (v / 100) * h;
+
+                    let pts = [];
+                    rsi.forEach((v, i) => {
+                        pts.push(`${i * candleGap + candleWidth / 2},${mapSub(v)}`);
+                    });
+
+                    // Draw reference lines 30/70
+                    [30, 70].forEach(lvl => {
+                        const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                        l.setAttribute("x1", viewBoxX);
+                        l.setAttribute("y1", mapSub(lvl));
+                        l.setAttribute("x2", viewBoxX + viewBoxW * 2);
+                        l.setAttribute("y2", mapSub(lvl));
+                        l.setAttribute("stroke", "#333");
+                        l.setAttribute("stroke-dasharray", "2,2");
+                        subContainer.appendChild(l);
+                    });
+
+                    const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                    p.setAttribute("d", "M" + pts.join(" L"));
+                    p.setAttribute("stroke", "#ff00ff");
+                    p.setAttribute("fill", "none");
+                    subContainer.appendChild(p);
+
+                    // Label
+                    labelOverlay.textContent = `RSI(14)`;
+                }
+                else if (currentSubIndicator === 'KDJ') {
+                    // Calc KDJ
+                    // RSV = (Close - Low_9) / (High_9 - Low_9) * 100
+                    let K = 50, D = 50;
+                    let ptsK = [], ptsD = [], ptsJ = [];
+
+                    for (let i = 0; i < candles.length; i++) {
+                        let low9 = Infinity, high9 = -Infinity;
+                        for (let j = 0; j < 9; j++) {
+                            if (i - j >= 0) {
+                                if (candles[i - j].low < low9) low9 = candles[i - j].low;
+                                if (candles[i - j].high > high9) high9 = candles[i - j].high;
+                            }
+                        }
+
+                        let rsv = 50;
+                        if (high9 - low9 !== 0) rsv = (candles[i].close - low9) / (high9 - low9) * 100;
+
+                        K = (2 / 3) * K + (1 / 3) * rsv;
+                        D = (2 / 3) * D + (1 / 3) * K;
+                        let J = 3 * K - 2 * D;
+
+                        const mapSub = (v) => botY - (Math.min(100, Math.max(0, v)) / 100) * h;
+
+                        const x = i * candleGap + candleWidth / 2;
+                        ptsK.push(`${x},${mapSub(K)}`);
+                        ptsD.push(`${x},${mapSub(D)}`);
+                        ptsJ.push(`${x},${mapSub(J)}`);
+                    }
+
+                    const drawPath = (pts, c) => {
+                        const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                        p.setAttribute("d", "M" + pts.join(" L"));
+                        p.setAttribute("stroke", c);
+                        p.setAttribute("fill", "none");
+                        subContainer.appendChild(p);
+                    }
+
+                    drawPath(ptsK, '#f0b90b'); // K Yellow
+                    drawPath(ptsD, '#00ffff'); // D Cyan
+                    drawPath(ptsJ, '#ff00ff'); // J Purple
+
+                    // Label
+                    labelOverlay.textContent = `KDJ(9,3,3)`;
+                }
+            }
+
+            function drawPriceBubble(mapFn) {
+                const map = mapFn || mapY;
+                const bubbleContainer = document.getElementById('price-bubble-container');
+                bubbleContainer.innerHTML = '';
+
+                const y = map(currentPrice);
+                const zoomRatio = viewBoxW / 400;
+
+                const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                line.setAttribute("x1", viewBoxX);
+                line.setAttribute("y1", y);
+                line.setAttribute("x2", viewBoxX + viewBoxW);
+                line.setAttribute("y2", y);
+                line.setAttribute("stroke", "#ffffff");
+                line.setAttribute("stroke-width", 0.5 * zoomRatio);
+                line.setAttribute("stroke-dasharray", `${2 * zoomRatio},${2 * zoomRatio}`);
+                bubbleContainer.appendChild(line);
+
+                const boxW = 40 * zoomRatio;
+                const boxH = 14;
+
+                const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+                rect.setAttribute("x", viewBoxX + viewBoxW - boxW);
+                rect.setAttribute("y", y - boxH / 2);
+                rect.setAttribute("width", boxW);
+                rect.setAttribute("height", boxH);
+                rect.setAttribute("fill", "#333");
+                rect.setAttribute("rx", 2 * zoomRatio);
+                bubbleContainer.appendChild(rect);
+
+                const cw = chartArea.clientWidth || 400;
+                const ch = chartArea.clientHeight || 400;
+                const aspectFix = (ch * viewBoxW) / (cw * 200);
+
+                const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                const tx = viewBoxX + viewBoxW - boxW / 2;
+                const ty = y + 4;
+
+                text.setAttribute("transform", `translate(${tx}, ${ty}) scale(${aspectFix}, 1)`);
+                text.setAttribute("fill", "#fff");
+                text.setAttribute("font-size", "9");
+                text.setAttribute("text-anchor", "middle");
+                text.setAttribute("font-weight", "bold");
+                text.textContent = currentPrice.toFixed(6);
+                bubbleContainer.appendChild(text);
+
+                // Pointer Line (Center to Right)
+                const lastIdx = candles.length - 1;
+                if (lastIdx >= 0) {
+                    const cx = lastIdx * candleGap + candleWidth / 2;
+                    const pointerLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                    pointerLine.setAttribute("x1", cx);
+                    pointerLine.setAttribute("y1", y);
+                    pointerLine.setAttribute("x2", viewBoxX + viewBoxW);
+                    pointerLine.setAttribute("y2", y);
+                    pointerLine.setAttribute("stroke", "#ffffff");
+                    pointerLine.setAttribute("stroke-width", "0.5");
+                    pointerLine.setAttribute("stroke-dasharray", "2,2");
+                    pointerLine.setAttribute("opacity", "0.5");
+                    bubbleContainer.appendChild(pointerLine);
+                }
+            }
+
+            function drawHighLowMarkers(mapFn) {
+                const map = mapFn || mapY;
+                const markersContainer = document.getElementById('high-low-markers');
+                markersContainer.innerHTML = '';
+
+                const startIdx = Math.max(0, Math.floor(viewBoxX / candleGap));
+                const endIdx = Math.min(candles.length, Math.ceil((viewBoxX + viewBoxW) / candleGap));
+
+                let localMax = -Infinity;
+                let localMin = Infinity;
+                let maxIdx = -1;
+                let minIdx = -1;
+
+                for (let i = startIdx; i < endIdx; i++) {
+                    if (candles[i].high > localMax) { localMax = candles[i].high; maxIdx = i; }
+                    if (candles[i].low < localMin) { localMin = candles[i].low; minIdx = i; }
+                }
+
+                const zoomRatio = viewBoxW / 400;
+                const cw = chartArea.clientWidth || 400;
+                const ch = chartArea.clientHeight || 400;
+                const aspectFix = (ch * viewBoxW) / (cw * 200);
+
+                const createMarker = (idx, price) => {
+                    const x = idx * candleGap + candleWidth / 2;
+                    const y = map(price);
+                    const lineLen = 10 * zoomRatio;
+                    const textOffset = 12 * zoomRatio;
+
+                    const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                    line.setAttribute("x1", x);
+                    line.setAttribute("y1", y);
+                    line.setAttribute("x2", x + lineLen);
+                    line.setAttribute("y2", y);
+                    line.setAttribute("stroke", "#555");
+                    line.setAttribute("stroke-width", 0.5 * zoomRatio);
+                    markersContainer.appendChild(line);
+
+                    const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                    const tx = x + textOffset;
+                    const ty = y + 3;
+
+                    txt.setAttribute("transform", `translate(${tx}, ${ty}) scale(${aspectFix}, 1)`);
+                    txt.setAttribute("fill", "#fff");
+                    txt.setAttribute("font-size", "8");
+                    txt.textContent = price.toFixed(6);
+                    markersContainer.appendChild(txt);
+                };
+
+                if (maxIdx !== -1) createMarker(maxIdx, localMax);
+                if (minIdx !== -1) createMarker(minIdx, localMin);
+            }
+
+            // Helper Calc Functions
+            function calcEMA(period) {
+                let arr = [];
+                let k = 2 / (period + 1);
+                let ema = candles[0].close;
+                for (let i = 0; i < candles.length; i++) {
+                    ema = candles[i].close * k + ema * (1 - k);
+                    arr.push(ema);
+                }
+                return arr;
+            }
+            function calcEMA_Array(dataArr, period) {
+                let arr = [];
+                let k = 2 / (period + 1);
+                let ema = dataArr[0];
+                for (let i = 0; i < dataArr.length; i++) {
+                    ema = dataArr[i] * k + ema * (1 - k);
+                    arr.push(ema);
+                }
+                return arr;
+            }
+            function calcRSI(period) {
+                let arr = [];
+                let avgGain = 0, avgLoss = 0;
+                for (let i = 0; i < candles.length; i++) {
+                    if (i == 0) { arr.push(50); continue; }
+                    let change = candles[i].close - candles[i - 1].close;
+                    let gain = change > 0 ? change : 0;
+                    let loss = change < 0 ? -change : 0;
+
+                    if (i <= period) {
+                        avgGain += gain;
+                        avgLoss += loss;
+                        arr.push(50);
+                        if (i == period) { avgGain /= period; avgLoss /= period; }
+                    } else {
+                        avgGain = (avgGain * (period - 1) + gain) / period;
+                        avgLoss = (avgLoss * (period - 1) + loss) / period;
+                        let rs = avgGain / (avgLoss || 0.00001);
+                        arr.push(100 - (100 / (1 + rs)));
+                    }
+                }
+                return arr;
+            }
+
+            // Updated Overlays to support MapFn
+            function drawMA(period, color, mapFn) {
+                const map = mapFn || mapY;
+                let points = [];
+                for (let i = period - 1; i < candles.length; i++) {
+                    let sum = 0;
+                    for (let j = 0; j < period; j++) {
+                        sum += candles[i - j].close;
+                    }
+                    const avg = sum / period;
+                    points.push(`${i * candleGap + candleWidth / 2},${map(avg)}`);
+                }
+                if (points.length > 0) {
+                    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                    path.setAttribute("d", "M" + points.join(" L"));
+                    path.setAttribute("fill", "none");
+                    path.setAttribute("stroke", color);
+                    path.setAttribute("stroke-width", "1");
+                    indicatorContainer.appendChild(path);
+                }
+            }
+
+            function drawEMA(period, color, mapFn) {
+                const map = mapFn || mapY;
+                let points = [];
+                let k = 2 / (period + 1);
+                let ema = candles[0].close;
+                for (let i = 0; i < candles.length; i++) {
+                    ema = candles[i].close * k + ema * (1 - k);
+                    points.push(`${i * candleGap + candleWidth / 2},${map(ema)}`);
+                }
+                const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                path.setAttribute("d", "M" + points.join(" L"));
+                path.setAttribute("fill", "none");
+                path.setAttribute("stroke", color);
+                path.setAttribute("stroke-width", "1");
+                indicatorContainer.appendChild(path);
+            }
+
+            function drawBOLL(period, stdDev, mapFn) {
+                const map = mapFn || mapY;
+                let midPoints = [];
+                let upperPoints = [];
+                let lowerPoints = [];
+
+                for (let i = period - 1; i < candles.length; i++) {
+                    let sum = 0;
+                    for (let j = 0; j < period; j++) sum += candles[i - j].close;
+                    const sma = sum / period;
+
+                    let sqDiffSum = 0;
+                    for (let j = 0; j < period; j++) sqDiffSum += Math.pow(candles[i - j].close - sma, 2);
+                    const sd = Math.sqrt(sqDiffSum / period);
+
+                    const x = i * candleGap + candleWidth / 2;
+                    midPoints.push(`${x},${map(sma)}`);
+                    upperPoints.push(`${x},${map(sma + sd * stdDev)}`);
+                    lowerPoints.push(`${x},${map(sma - sd * stdDev)}`);
+                }
+
+                const createPath = (pts, color) => {
+                    const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                    p.setAttribute("d", "M" + pts.join(" L"));
+                    p.setAttribute("fill", "none");
+                    p.setAttribute("stroke", color);
+                    p.setAttribute("stroke-width", "0.8");
+                    if (color === '#666') p.setAttribute("stroke-dasharray", "2,2");
+                    return p;
+                };
+
+                indicatorContainer.appendChild(createPath(midPoints, '#f7b500'));
+                indicatorContainer.appendChild(createPath(upperPoints, '#666'));
+                indicatorContainer.appendChild(createPath(lowerPoints, '#666'));
+            }
+
+            function drawSAR(mapFn) {
+                const map = mapFn || mapY;
+                let sar = candles[0].low;
+                let isUp = true;
+                let ep = candles[0].high;
+                let af = 0.02;
+
+                for (let i = 1; i < candles.length; i++) {
+                    const x = i * candleGap + candleWidth / 2;
+                    const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                    circle.setAttribute("cx", x);
+                    circle.setAttribute("cy", map(sar));
+                    circle.setAttribute("r", "1.5");
+                    circle.setAttribute("fill", isUp ? 'var(--accent-cyan)' : 'var(--accent-red)');
+                    indicatorContainer.appendChild(circle);
+
+                    sar = sar + af * (ep - sar);
+                    if (isUp) {
+                        if (candles[i].low < sar) {
+                            isUp = false;
+                            sar = ep;
+                            ep = candles[i].low;
+                            af = 0.02;
+                        } else {
+                            if (candles[i].high > ep) {
+                                ep = candles[i].high;
+                                af = Math.min(af + 0.02, 0.2);
+                            }
+                        }
+                    } else {
+                        if (candles[i].high > sar) {
+                            isUp = true;
+                            sar = ep;
+                            ep = candles[i].high;
+                            af = 0.02;
+                        } else {
+                            if (candles[i].low < ep) {
+                                ep = candles[i].low;
+                                af = Math.min(af + 0.02, 0.2);
+                            }
+                        }
+                    }
+                }
+            }
+
+            function drawAVL(mapFn) {
+                const map = mapFn || mapY;
+                let sum = 0;
+                let points = [];
+                for (let i = 0; i < candles.length; i++) {
+                    sum += candles[i].close;
+                    const avg = sum / (i + 1);
+                    points.push(`${i * candleGap + candleWidth / 2},${map(avg)}`);
+                }
+                const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                path.setAttribute("d", "M" + points.join(" L"));
+                path.setAttribute("fill", "none");
+                path.setAttribute("stroke", "#fff");
+                path.setAttribute("stroke-width", "1");
+                path.setAttribute("stroke-dasharray", "4,2");
+                indicatorContainer.appendChild(path);
+            }
+
+            function updatePriceScaleLabels() {
+                const labels = document.getElementById('price-scale-labels').querySelectorAll('span');
+                const pRange = maxP - minP;
+                labels[0].textContent = maxP.toFixed(5);
+                labels[1].textContent = (minP + pRange * 0.75).toFixed(5);
+                labels[2].textContent = (minP + pRange * 0.50).toFixed(5);
+                labels[3].textContent = (minP + pRange * 0.25).toFixed(5);
+                labels[4].textContent = minP.toFixed(5);
+            }
+
+            chartArea.addEventListener('mousedown', (e) => {
+                isDragging = true;
+                startX = e.clientX;
+                initialX = viewBoxX;
+            });
+
+            window.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+                const dx = (e.clientX - startX) * (viewBoxW / 400);
+                viewBoxX = initialX - dx;
+                drawChart();
+            });
+
+            window.addEventListener('mouseup', () => isDragging = false);
+
+            chartArea.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                const zoomFactor = e.deltaY > 0 ? 1.1 : 0.9;
+                const oldW = viewBoxW;
+                viewBoxW = Math.max(100, Math.min(1000, viewBoxW * zoomFactor));
+                viewBoxX -= (viewBoxW - oldW) / 2;
+                drawChart();
+            });
+
+            chartArea.addEventListener('touchstart', (e) => {
+                isDragging = true;
+                startX = e.touches[0].clientX;
+                initialX = viewBoxX;
+            });
+
+            chartArea.addEventListener('touchmove', (e) => {
+                if (!isDragging) return;
+                const dx = (e.touches[0].clientX - startX) * (viewBoxW / 400);
+                viewBoxX = initialX - dx;
+                drawChart();
+            });
+
+            chartArea.addEventListener('touchend', () => isDragging = false);
+
+            const indItems = document.querySelectorAll('.indicators-bar .ind-group:first-child .ind-item');
+            indItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    const val = item.innerText;
+                    if (currentMainIndicator === val) {
+                        currentMainIndicator = null;
+                        item.classList.remove('active');
+                    } else {
+                        indItems.forEach(i => i.classList.remove('active'));
+                        item.classList.add('active');
+                        currentMainIndicator = val;
+                    }
+                    drawChart();
+                });
+            });
+
+            const subIndItems = document.querySelectorAll('.sub-item');
+            subIndItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    const val = item.dataset.ind;
+                    if (currentSubIndicator === val) {
+                        currentSubIndicator = null;
+                        item.classList.remove('active');
+                    } else {
+                        subIndItems.forEach(i => i.classList.remove('active'));
+                        item.classList.add('active');
+                        currentSubIndicator = val;
+                    }
+                    drawChart();
+                });
+            });
+
+            const randQty = () => (Math.random() * 0.5 + 0.1).toFixed(6);
+            initCandles();
+
+            let tickCount = 0;
+            let currentVolatility = 0.00005;
+            let openPrice24h = 0.0095; // Reference for percentage
+            // Simulated historic starts
+            let openPrice7d = 0.0088;
+            let openPrice30d = 0.0105;
+            let openPrice90d = 0.0150;
+            let openPrice180d = 0.0120;
+
+            setInterval(() => {
+                const jump = (Math.random() - 0.5) * currentVolatility;
+                currentPrice += jump;
+                if (currentPrice < 0.008) currentPrice = 0.0085;
+                if (currentPrice > 0.012) currentPrice = 0.0115;
+
+                // Helper to update stat
+                const updateStat = (id, openP) => {
+                    const el = document.getElementById(id);
+                    if (!el) return;
+                    const p = ((currentPrice - openP) / openP) * 100;
+                    el.textContent = (p >= 0 ? '+' : '') + p.toFixed(2) + '%';
+                    el.style.color = p >= 0 ? 'var(--accent-green)' : 'var(--accent-red)';
+                };
+
+                // Update Percentage Live
+                const pct = ((currentPrice - openPrice24h) / openPrice24h) * 100;
+                const pctEl = document.querySelector('.percent-change-down') || document.querySelector('.percent-change-up');
+                if (pctEl) {
+                    pctEl.textContent = (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%';
+                    pctEl.className = pct >= 0 ? 'percent-change-up' : 'percent-change-down';
+                    pctEl.style.color = pct >= 0 ? 'var(--accent-green)' : 'var(--accent-red)';
+                }
+
+                // Update Time Range Stats
+                updateStat('val-today', openPrice24h);
+                updateStat('val-7d', openPrice7d);
+                updateStat('val-30d', openPrice30d);
+                updateStat('val-90d', openPrice90d);
+                updateStat('val-180d', openPrice180d);
+
+                priceEl.textContent = currentPrice.toFixed(6);
+                document.querySelector('.price-sub .fiat').textContent = `≈$${currentPrice.toFixed(5)}`;
+
+                let lastIdx = candles.length - 1;
+                candles[lastIdx].close = currentPrice;
+                if (currentPrice > candles[lastIdx].high) candles[lastIdx].high = currentPrice;
+                if (currentPrice < candles[lastIdx].low) candles[lastIdx].low = currentPrice;
+
+                // Live Volume Update
+                candles[lastIdx].vol += Math.random() * 50;
+
+                tickCount++;
+                if (tickCount >= 15) {
+                    tickCount = 0;
+                    // Add vol to new candle
+                    const nextOpen = candles[lastIdx].close;
+                    candles.push({
+                        open: nextOpen,
+                        close: nextOpen,
+                        high: nextOpen,
+                        low: nextOpen,
+                        vol: Math.random() * 1000 + 100
+                    });
+                    if (candles.length > maxCandles) candles.shift();
+                    if (!isDragging) viewBoxX += candleGap;
+                }
+
+                drawChart();
+
+                let rows = bookContainer.querySelectorAll('.book-row-pair');
+                if (rows.length === 0) {
+                    for (let i = 0; i < 15; i++) {
+                        const row = document.createElement('div');
+                        row.className = 'book-row-pair';
+                        // Increased size and height
+                        row.style.cssText = 'display: flex; gap: 8px; padding: 0 16px; font-size: 13px; height: 24px; align-items: center; font-weight: 500;';
+                        row.innerHTML = `
+                            <div class="bid-side" style="flex: 1; display: flex; justify-content: space-between;">
+                                <div class="ob-depth-bar"></div>
+                                <span class="qty" style="color: var(--text-primary);"></span>
+                                <span class="price-bid" style="color: var(--accent-cyan);"></span>
+                            </div>
+                            <div class="ask-side" style="flex: 1; display: flex; justify-content: space-between;">
+                                <div class="ob-depth-bar"></div>
+                                <span class="price-ask" style="color: var(--accent-red);"></span>
+                                <span class="qty" style="color: var(--text-primary);"></span>
+                            </div>
+                         `;
+                        bookContainer.appendChild(row);
+                    }
+                    rows = bookContainer.querySelectorAll('.book-row-pair');
+                }
+
+                rows.forEach((row, index) => {
+                    const bidPrice = row.querySelector('.price-bid');
+                    const askPrice = row.querySelector('.price-ask');
+                    const bidQty = row.querySelector('.bid-side .qty');
+                    const askQty = row.querySelector('.ask-side .qty');
+                    const bidBar = row.querySelector('.bid-side .ob-depth-bar');
+                    const askBar = row.querySelector('.ask-side .ob-depth-bar');
+
+                    const offset = (index + 1) * 0.000005;
+                    bidPrice.textContent = (currentPrice - offset).toFixed(6);
+                    askPrice.textContent = (currentPrice + offset).toFixed(6);
+
+                    // Random update
+                    if (!row.dataset.lastUpdate || Math.random() > 0.8) {
+                        const bQ = randQty();
+                        const aQ = randQty();
+                        bidQty.textContent = bQ;
+                        askQty.textContent = aQ;
+
+                        bidBar.style.width = (Math.min(bQ * 120, 100)) + '%';
+                        askBar.style.width = (Math.min(aQ * 120, 100)) + '%';
+
+                        row.dataset.lastUpdate = Date.now();
+                    }
+                });
+
+                const sentimentTeal = Math.floor(Math.random() * 40) + 30;
+                const sentimentRed = 100 - sentimentTeal;
+                document.querySelector('.sent-track-wide div:first-child').style.flex = sentimentTeal;
+                document.querySelector('.sent-track-wide div:last-child').style.flex = sentimentRed;
+                document.querySelector('.teal-text').textContent = `B ${sentimentTeal}%`;
+                document.querySelector('.red-text').textContent = `${sentimentRed}% S`;
+
+            }, 600);
+
+            window.resetSimulation = (tf) => {
+                if (tf === '1m') currentVolatility = 0.002;
+                else if (tf === '15m') currentVolatility = 0.005;
+                else if (tf === '1h') currentVolatility = 0.01;
+                else if (tf === '1D') currentVolatility = 0.03;
+                else if (tf === '1M') currentVolatility = 0.1;
+
+                candles = [];
+                tickCount = 0;
+                initCandles();
+                viewBoxX = (maxCandles * candleGap) - 400;
+                drawChart();
+            };
+        }
+
+        function initTimeframeLogic() {
+            const tfItems = document.querySelectorAll('.tf-item');
+            tfItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    if (item.innerText.includes('More')) return;
+
+                    tfItems.forEach(t => t.classList.remove('active'));
+                    item.classList.add('active');
+
+                    if (window.resetSimulation) {
+                        window.resetSimulation(item.innerText.trim());
+                    }
+                });
+            });
+        }
+        initTimeframeLogic();
+
+        // Bottom Sheet
+        const moreBtn = document.getElementById('more-tf');
+        const overlay = document.getElementById('tf-overlay');
+        const sheet = document.getElementById('tf-sheet');
+
+        if (moreBtn && overlay && sheet) {
+            moreBtn.onclick = (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                overlay.classList.add('show');
+                sheet.classList.add('show');
+            };
+
+            overlay.onclick = () => {
+                overlay.classList.remove('show');
+                sheet.classList.remove('show');
+            };
+
+            document.querySelectorAll('.tf-grid-item').forEach(item => {
+                item.onclick = () => {
+                    moreBtn.innerHTML = `${item.textContent} <i class="ri-arrow-down-s-fill" style="font-size: 10px;"></i>`;
+                    document.querySelectorAll('.tf-item').forEach(i => i.classList.remove('active'));
+                    moreBtn.classList.add('active');
+                    overlay.classList.remove('show');
+                    sheet.classList.remove('show');
+
+                    if (window.resetSimulation) {
+                        window.resetSimulation(item.textContent.trim());
+                    }
+                };
+            });
+        }
+
+        window.onload = runSimulation;
+    </script>
+</body>
+
+</html>

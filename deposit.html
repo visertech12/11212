@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Select Coin</title>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<body>
+
+    <div id="app-container">
+        <!-- Header -->
+        <header class="header" style="justify-content: space-between;">
+            <div style="display: flex; align-items: center; gap: 16px;">
+                <i class="ri-arrow-left-line" style="font-size: 24px; cursor: pointer; color: var(--text-primary);"
+                    onclick="history.back()"></i>
+                <span style="font-size: 18px; font-weight: 600; color: var(--text-primary);">Select coin</span>
+            </div>
+            <div style="display: flex; gap: 16px; font-size: 20px; color: var(--text-primary);">
+                <i class="ri-question-line"></i>
+                <i class="ri-history-line"></i>
+            </div>
+        </header>
+
+        <!-- Search -->
+        <div style="padding: 0 16px 10px;">
+            <div class="search-bar" style="background: var(--search-bg);">
+                <i class="ri-search-line"></i>
+                <input type="text" placeholder="Search">
+            </div>
+        </div>
+
+        <div id="content-scroll">
+            <!-- Popular Coins -->
+            <div class="section-header">Popular coins</div>
+
+            <!-- USDT -->
+            <div class="coin-simple-item" onclick="location.href='deposit_detail.html'">
+                <div class="coin-icon" style="background: transparent;">
+                    <img src="https://assets.coingecko.com/coins/images/325/standard/Tether.png"
+                        style="width:100%; border-radius:50%;"
+                        onerror="this.src='https://ui-avatars.com/api/?name=USDT&background=2ebd85&color=fff'">
+                </div>
+                <div class="coin-simple-info">
+                    <span class="coin-simple-symbol">USDT</span>
+                    <span class="coin-simple-name">Tether</span>
+                </div>
+            </div>
+
+            <!-- ETH -->
+            <div class="coin-simple-item">
+                <div class="coin-icon" style="background: transparent;">
+                    <img src="https://assets.coingecko.com/coins/images/279/standard/ethereum.png"
+                        style="width:100%; border-radius:50%;"
+                        onerror="this.src='https://ui-avatars.com/api/?name=ETH&background=627eea&color=fff'">
+                </div>
+                <div class="coin-simple-info">
+                    <span class="coin-simple-symbol">ETH</span>
+                    <span class="coin-simple-name">Ethereum</span>
+                </div>
+            </div>
+
+            <!-- USDC -->
+            <div class="coin-simple-item">
+                <div class="coin-icon" style="background: transparent;">
+                    <img src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png"
+                        style="width:100%; border-radius:50%;"
+                        onerror="this.src='https://ui-avatars.com/api/?name=USDC&background=2775ca&color=fff'">
+                </div>
+                <div class="coin-simple-info">
+                    <span class="coin-simple-symbol">USDC</span>
+                    <span class="coin-simple-name">USD Coin</span>
+                </div>
+            </div>
+
+            <!-- BNB -->
+            <div class="coin-simple-item">
+                <div class="coin-icon" style="background: transparent;">
+                    <img src="https://assets.coingecko.com/coins/images/825/standard/bnb-icon2_2x.png"
+                        style="width:100%; border-radius:50%;"
+                        onerror="this.src='https://ui-avatars.com/api/?name=BNB&background=f3ba2f&color=fff'">
+                </div>
+                <div class="coin-simple-info">
+                    <span class="coin-simple-symbol">BNB</span>
+                    <span class="coin-simple-name">BNB</span>
+                </div>
+            </div>
+
+            <!-- SOL -->
+            <div class="coin-simple-item">
+                <div class="coin-icon" style="background: transparent;">
+                    <img src="https://assets.coingecko.com/coins/images/4128/standard/solana.png"
+                        style="width:100%; border-radius:50%;"
+                        onerror="this.src='https://ui-avatars.com/api/?name=SOL&background=00ffa3&color=fff'">
+                </div>
+                <div class="coin-simple-info">
+                    <span class="coin-simple-symbol">SOL</span>
+                    <span class="coin-simple-name">Solana</span>
+                </div>
+            </div>
+
+            <!-- WLD -->
+            <div class="coin-simple-item">
+                <div class="coin-icon" style="background: transparent;">
+                    <img src="https://assets.coingecko.com/coins/images/31046/standard/worldcoin.png"
+                        style="width:100%; border-radius:50%;"
+                        onerror="this.src='https://ui-avatars.com/api/?name=WLD&background=000&color=fff'">
+                </div>
+                <div class="coin-simple-info">
+                    <span class="coin-simple-symbol">WLD</span>
+                    <span class="coin-simple-name">Worldcoin</span>
+                </div>
+            </div>
+
+            <!-- Spacer -->
+            <div style="height: 20px;"></div>
+
+            <!-- Alphabetical Section - A -->
+            <div class="section-header" style="color: var(--text-secondary); font-size: 14px;">A</div>
+
+            <!-- A -->
+            <div class="coin-simple-item">
+                <div class="coin-icon"
+                    style="background: #3339cc; color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: bold;">
+                    VJ
+                </div>
+                <!-- Note: Image shows 'A' icon as 'VA', text as 'A' 'Vaulta'. Using VJ/VA initials or similar -->
+                <div class="coin-simple-info">
+                    <span class="coin-simple-symbol">A</span>
+                    <span class="coin-simple-name">Vaulta</span>
+                </div>
+            </div>
+
+            <!-- A2Z -->
+            <div class="coin-simple-item">
+                <div class="coin-icon"
+                    style="background: #fff; color: #551a8b; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px;">
+                    <i class="ri-global-line"></i>
+                </div>
+                <div class="coin-simple-info">
+                    <span class="coin-simple-symbol">A2Z</span>
+                    <span class="coin-simple-name">Arena-Z</span>
+                </div>
+            </div>
+
+            <!-- A47 -->
+            <div class="coin-simple-item">
+                <div class="coin-icon"
+                    style="background: #b22222; color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold;">
+                    A47
+                </div>
+                <div class="coin-simple-info">
+                    <span class="coin-simple-symbol">A47</span>
+                    <span class="coin-simple-name">AGENDA 47</span>
+                </div>
+            </div>
+
+            <!-- A8 -->
+            <div class="coin-simple-item">
+                <div class="coin-icon"
+                    style="background: #9acd32; color: #000; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold;">
+                    A8
+                </div>
+                <div class="coin-simple-info">
+                    <span class="coin-simple-symbol">A8</span>
+                    <span class="coin-simple-name">Ancient8</span>
+                </div>
+            </div>
+
+            <!-- AABL -->
+            <div class="coin-simple-item">
+                <div class="coin-icon"
+                    style="background: #fff; color: #000; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px;">
+                    <i class="ri-apple-fill"></i>
+                </div>
+                <div class="coin-simple-info">
+                    <span class="coin-simple-symbol">AABL</span>
+                    <span class="coin-simple-name">APPLE</span>
+                </div>
+                <span class="suspended-text">Suspended</span>
+            </div>
+
+            <div style="height: 40px;"></div>
+        </div>
+
+        <!-- Alphabet Scroller -->
+        <div class="alphabet-scroller">
+            <div>A</div>
+            <div>B</div>
+            <div>C</div>
+            <div>D</div>
+            <div>E</div>
+            <div>F</div>
+            <div>G</div>
+            <div>H</div>
+            <div>I</div>
+            <div>J</div>
+            <div>K</div>
+            <div>L</div>
+            <div>M</div>
+            <div>N</div>
+            <div>O</div>
+            <div>P</div>
+            <div>Q</div>
+            <div>R</div>
+            <div>S</div>
+            <div>T</div>
+            <div>U</div>
+            <div>V</div>
+            <div>W</div>
+            <div>X</div>
+            <div>Y</div>
+            <div>Z</div>
+            <div>#</div>
+        </div>
+    </div>
+</body>
+
+</html>

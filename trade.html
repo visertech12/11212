@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Trade - Bitget</title>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+        :root {
+            --bg-black: #000000;
+            --card-gray: #1a1c22;
+            --input-bg: #1e2026;
+            --text-white: #ffffff;
+            --text-gray: #7d818a;
+            --accent-teal: #00b4c9;
+            --accent-red: #f6465d;
+            --border-gray: #2b2f36;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-black);
+            color: var(--text-white);
+            user-select: none;
+            min-height: 100vh;
+        }
+
+        #app-container {
+            width: 100%;
+            min-height: 100vh;
+            max-width: 480px;
+            /* Match standard mobile width */
+            margin: 0 auto;
+            /* Center on desktop */
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            padding-bottom: 80px;
+            /* Space for bottom nav */
+        }
+
+        /* Top Bar Tabs */
+        .top-tabs {
+            display: flex;
+            padding: 12px 16px;
+            gap: 20px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            flex-shrink: 0;
+        }
+
+        .top-tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .top-tab {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-gray);
+            white-space: nowrap;
+        }
+
+        .top-tab.active {
+            color: var(--text-white);
+        }
+
+        /* Symbol Header */
+        .pair-header {
+            padding: 8px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .pair-label h1 {
+            font-size: 20px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .pair-label .change {
+            font-size: 12px;
+            color: var(--accent-red);
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        .pair-tools {
+            display: flex;
+            gap: 16px;
+            font-size: 20px;
+            color: #fff;
+        }
+
+        /* Main Content Grid */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            padding: 12px 16px;
+            gap: 12px;
+            /* Reduced gap */
+            flex: 1;
+            overflow-y: auto;
+            scrollbar-width: none;
+        }
+
+        .main-content::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Left Side: Order Form */
+        .order-form {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            /* Tighter card spacing */
+        }
+
+        /* Buy/Sell Switch */
+        .switch-toggle {
+            display: flex;
+            background: #111;
+            border-radius: 14px;
+            /* Smoother rounding */
+            padding: 4px;
+            height: 44px;
+            /* Taller touch target */
+        }
+
+        .switch-btn {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 10px;
+            color: var(--text-gray);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .switch-btn.active.buy {
+            background: var(--accent-teal);
+            color: #fff;
+            /* box-shadow removed */
+        }
+
+        .switch-btn.active.sell {
+            background: var(--accent-red);
+            color: #fff;
+            /* box-shadow removed */
+        }
+
+        /* Order Type Selector (Limit) */
+        .selector-box {
+            background: var(--input-bg);
+            border-radius: 12px;
+            height: 42px;
+            /* Taller */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 12px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        /* Input Items */
+        .input-item {
+            background: var(--input-bg);
+            border-radius: 12px;
+            padding: 0 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            height: 56px;
+            /* Standard Mobile/Flutter Height */
+            position: relative;
+            border: 1px solid transparent;
+            transition: border-color 0.2s;
+        }
+
+        .input-item:focus-within {
+            border-color: #333;
+        }
+
+        .input-label {
+            font-size: 11px;
+            color: #7d818a;
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+
+        .input-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 24px;
+        }
+
+        .input-row input {
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 700;
+            width: 100%;
+            outline: none;
+        }
+
+        .input-suffix {
+            font-size: 13px;
+            color: var(--text-gray);
+            font-weight: 700;
+        }
+
+        .bbo-btn {
+            background: #2b2f36;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 4px;
+        }
+
+        .slider-section {
+            position: relative;
+            height: 20px;
+            margin: 8px 0;
+            display: flex;
+            align-items: center;
+        }
+
+        .slider-track {
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            background: var(--border-gray);
+            z-index: 0;
+        }
+
+        .slider-dots {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 2px;
+            z-index: 1;
+        }
+
+        .sd-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--border-gray);
+            border: 2px solid var(--bg-black);
+            border-radius: 2px;
+            /* Curve borders */
+            transform: rotate(45deg);
+            /* Diamond shape */
+        }
+
+        .sd-dot.active {
+            background: #fff;
+            width: 12px;
+            height: 12px;
+            border: 2px solid var(--bg-black);
+            border-radius: 3px;
+            transform: rotate(45deg);
+            /* box-shadow removed */
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-gray);
+            margin-top: 2px;
+        }
+
+        .check-sq {
+            width: 14px;
+            height: 14px;
+            border: 1px solid #444;
+            border-radius: 2px;
+        }
+
+        .avail-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+
+        .plus-box {
+            color: #fff;
+            font-size: 14px;
+            vertical-align: middle;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            padding: 1px;
+        }
+
+        .buy-action-btn {
+            background: var(--accent-teal);
+            color: #fff;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 800;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        /* Right Side: Order Book */
+        .ob-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 10px;
+            color: var(--text-gray);
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .ob-line {
+            display: flex;
+            justify-content: space-between;
+            height: 24px;
+            align-items: center;
+            font-size: 12px;
+            transition: background 0.1s;
+        }
+
+        .price-ask {
+            color: var(--accent-red);
+            font-weight: 700;
+        }
+
+        .price-bid {
+            color: var(--accent-teal);
+            font-weight: 700;
+        }
+
+        .qty-label {
+            color: #fff;
+            font-weight: 500;
+            font-size: 11px;
+            opacity: 0.9;
+        }
+
+        .mid-ticker {
+            padding: 10px 0;
+        }
+
+        .mid-price {
+            font-size: 20px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .mid-fiat {
+            font-size: 12px;
+            color: var(--text-gray);
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        .sent-bar-wrap {
+            margin-top: 10px;
+        }
+
+        .sent-track-bg {
+            height: 3px;
+            display: flex;
+            border-radius: 1px;
+            overflow: hidden;
+            background: #222;
+        }
+
+        .sent-lbls {
+            display: flex;
+            justify-content: space-between;
+            font-size: 9px;
+            color: var(--text-gray);
+            font-weight: 800;
+            margin-top: 4px;
+        }
+
+        /* Orders Section */
+        .orders-footer {
+            background: var(--bg-black);
+            margin-top: 10px;
+            border-top: 1px solid #1a1c22;
+        }
+
+        .ord-tabs-row {
+            display: flex;
+            padding: 16px;
+            gap: 24px;
+            align-items: center;
+        }
+
+        .ord-tab {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text-gray);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .ord-tab.active {
+            color: #fff;
+        }
+
+        .hist-icon-btn {
+            margin-left: auto;
+            width: 32px;
+            height: 32px;
+            background: #1a1c22;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ord-sub-bar {
+            padding: 0 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .curr-check-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: var(--text-gray);
+            font-weight: 600;
+        }
+
+        .cancel-pill {
+            background: #1a1c22;
+            color: #fff;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .empty-state-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 0;
+            opacity: 1;
+        }
+
+        .folder-icon {
+            width: 48px;
+            height: 48px;
+            position: relative;
+            margin-bottom: 12px;
+            opacity: 0.5;
+        }
+
+        .chart-footer-strip {
+            background: #0a0a0a;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            font-weight: 800;
+            border-top: 1px solid #111;
+            border-bottom: 2px solid #000;
+        }
+
+
+
+        /* Small Toggle for Orders tab */
+        .small-arrow {
+            font-size: 16px;
+            color: var(--text-gray);
+        }
+
+        /* --- Modal / Bottom Sheet Styles --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            /* Match app container width */
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 2000;
+            visibility: hidden;
+            opacity: 0;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            /* Align to bottom */
+            align-items: center;
+        }
+
+        .modal-overlay.show {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .modal-content {
+            width: 100%;
+            max-width: 480px;
+            background: #1a1c22;
+            border-radius: 16px 16px 0 0;
+            padding: 8px 0 0px;
+            /* Removed bottom padding */
+            transform: translateY(100%);
+            transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+            max-height: 80vh;
+            overflow-y: auto;
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+            /* minimal padding */
+        }
+
+        .modal-overlay.show .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-handle-bar {
+            width: 40px;
+            height: 4px;
+            background: #444;
+            border-radius: 2px;
+            margin: 4px auto 16px;
+        }
+
+        .modal-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #fff;
+            padding: 0 16px 16px;
+        }
+
+        .type-list {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .type-item {
+            padding: 14px 16px;
+            font-size: 14px;
+            color: #fff;
+            font-weight: 500;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: background 0.1s;
+        }
+
+        .type-item:active {
+            background: #222;
+        }
+
+        .type-item i {
+            display: none;
+            font-size: 18px;
+            color: #fff;
+        }
+
+        .type-item.active i {
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="app-container">
+        <!-- Top Menu Tabs -->
+        <div class="top-tabs">
+            <span class="top-tab active">Spot</span>
+            <span class="top-tab">Margin</span>
+            <span class="top-tab">Onchain</span>
+            <span class="top-tab">Earn</span>
+            <span class="top-tab">Buy</span>
+            <span class="top-tab">Tools</span>
+        </div>
+
+        <!-- Symbol Header -->
+        <div class="pair-header">
+            <div class="pair-label">
+                <h1>BTC/USDT <i class="ri-arrow-down-s-fill small-arrow"></i></h1>
+                <div class="change">-1.72%</div>
+            </div>
+            <!-- Removed icons as per 'no share' request -->
+            <div class="pair-tools">
+            </div>
+        </div>
+
+        <!-- Main Content Core -->
+        <div class="main-content">
+            <!-- Left: Trading Form -->
+            <div class="order-form">
+                <div class="switch-toggle">
+                    <div class="switch-btn active buy">Buy</div>
+                    <div class="switch-btn sell">Sell</div>
+                </div>
+
+                <div class="selector-box" id="order-type-selector" style="cursor: pointer;">
+                    <div style="display: flex; align-items: center; gap: 6px;">
+                        <i class="ri-information-line" style="color: var(--text-gray); font-size: 14px;"></i> <span
+                            id="order-type-text">Limit</span>
+                    </div>
+                    <i class="ri-arrow-down-s-fill" style="color: var(--text-gray);"></i>
+                </div>
+
+                <div class="input-item" style="padding-right: 4px;">
+                    <div class="input-label">Price(USDT)</div>
+                    <div class="input-row">
+                        <input type="text" id="sim-price" value="91156.72">
+                    </div>
+                </div>
+
+                <div class="input-item">
+                    <div class="input-label">Quantity</div>
+                    <div class="input-row">
+                        <input type="text" placeholder="Quantity">
+                        <span class="input-suffix">BTC</span>
+                    </div>
+                </div>
+
+                <!-- Range Slider -->
+                <div class="slider-section">
+                    <div class="slider-track"></div>
+                    <div class="slider-dots">
+                        <div class="sd-dot active"></div>
+                        <div class="sd-dot"></div>
+                        <div class="sd-dot"></div>
+                        <div class="sd-dot"></div>
+                        <div class="sd-dot"></div>
+                    </div>
+                </div>
+
+                <div class="input-item">
+                    <div class="input-label">Total</div>
+                    <div class="input-row">
+                        <input type="text" placeholder="Total">
+                        <span class="input-suffix">USDT</span>
+                    </div>
+                </div>
+
+                <div class="checkbox-row">
+                    <div class="check-sq"></div>
+                    TP/SL
+                </div>
+
+                <div class="avail-row">
+                    <span style="color: var(--text-gray); font-weight: 700;">Available</span>
+                    <span style="font-weight: 800;">0.00 USDT <i class="ri-add-box-fill plus-box"></i></span>
+                </div>
+
+                <button class="buy-action-btn">Buy BTC</button>
+            </div>
+
+            <!-- Right: Order Book -->
+            <div class="book-area">
+                <div class="ob-header">
+                    <span>Price (USDT)</span>
+                    <span>Quantity (BTC)</span>
+                </div>
+
+                <div id="asks-container">
+                    <div class="ob-line"><span class="price-ask">91,153.17</span><span class="qty-label">0.006529</span>
+                    </div>
+                    <div class="ob-line"><span class="price-ask">91,152.90</span><span class="qty-label">0.006425</span>
+                    </div>
+                    <div class="ob-line"><span class="price-ask">91,152.89</span><span class="qty-label">0.000108</span>
+                    </div>
+                    <div class="ob-line"><span class="price-ask">91,152.65</span><span class="qty-label">0.000121</span>
+                    </div>
+                    <div class="ob-line" style="background: rgba(246, 70, 93, 0.15);"><span class="price-ask"
+                            id="ob-target">91,150.98</span><span class="qty-label">1.541321</span></div>
+                </div>
+
+                <div class="mid-ticker">
+                    <div class="mid-price">
+                        <span id="ticker-val">91,150.98</span>
+                        <i class="ri-arrow-right-s-line" style="color: var(--text-gray);"></i>
+                    </div>
+                    <div class="mid-fiat">≈$91,040.34</div>
+                </div>
+
+                <div id="bids-container">
+                    <div class="ob-line"><span class="price-bid">91,150.97</span><span class="qty-label">1.040200</span>
+                    </div>
+                    <div class="ob-line"><span class="price-bid">91,148.74</span><span class="qty-label">0.052011</span>
+                    </div>
+                    <div class="ob-line"><span class="price-bid">91,148.70</span><span class="qty-label">0.256774</span>
+                    </div>
+                    <div class="ob-line"><span class="price-bid">91,148.69</span><span class="qty-label">0.165439</span>
+                    </div>
+                    <div class="ob-line"><span class="price-bid">91,148.59</span><span class="qty-label">0.000109</span>
+                    </div>
+                </div>
+
+                <div class="sent-bar-wrap">
+                    <div class="sent-track-bg">
+                        <div style="flex: 58; background: var(--accent-teal);"></div>
+                        <div style="flex: 42; background: var(--accent-red);"></div>
+                    </div>
+                    <div class="sent-lbls">
+                        <span>B 58%</span>
+                        <span>42% S</span>
+                    </div>
+                </div>
+
+                <div class="selector-box" style="height: 30px; margin-top: 12px; font-size: 11px; padding: 0 8px;">
+                    <div style="display: flex; align-items: center; gap: 4px;">
+                        <i class="ri-layout-grid-fill" style="color: var(--accent-teal); font-size: 12px;"></i> 0.01
+                    </div>
+                    <i class="ri-arrow-down-s-fill" style="color: var(--text-gray); font-size: 14px;"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Orders Section -->
+        <div class="orders-footer">
+            <div class="ord-tabs-row">
+                <span class="ord-tab active">Orders(0) <i class="ri-arrow-down-s-fill"
+                        style="font-size: 16px;"></i></span>
+                <span class="ord-tab">Assets</span>
+                <span class="ord-tab">Bots(0)</span>
+                <div class="hist-icon-btn">
+                    <i class="ri-history-line" style="font-size: 18px; color: #fff;"></i>
+                </div>
+            </div>
+
+            <div class="ord-sub-bar">
+                <div class="curr-check-group">
+                    <div class="check-sq" style="border-width: 1px; width: 15px; height: 15px;"></div>
+                    Show current
+                </div>
+                <div class="cancel-pill">Cancel all</div>
+            </div>
+
+            <div class="empty-state-box">
+                <svg class="folder-icon" viewBox="0 0 48 48" fill="none">
+                    <path
+                        d="M4 10C4 8.89543 4.89543 8 6 8H18L22 12H42C43.1046 12 44 12.8954 44 14V38C44 39.1046 43.1046 40 42 40H6C4.89543 40 4 39.1046 4 38V10Z"
+                        fill="#333" />
+                    <rect x="12" y="16" width="24" height="16" rx="2" fill="#222" />
+                    <path d="M16 20H32" stroke="#444" stroke-width="2" stroke-linecap="round" />
+                    <path d="M16 24H28" stroke="#444" stroke-width="2" stroke-linecap="round" />
+                </svg>
+                <div style="font-size: 13px; text-align: center; color: #7d818a; padding: 0 40px; line-height: 1.4;">
+                    Transfer funds to start spot trading.</div>
+                <div style="display: flex; gap: 10px; margin-top: 24px;">
+                    <div class="action-btn-secondary"
+                        style="background: #1a1c22; padding: 10px 18px; border-radius: 8px; font-size: 14px; font-weight: 700; color: #fff; cursor: pointer;">
+                        Deposit/Transfer</div>
+                    <div class="action-btn-secondary"
+                        style="background: #1a1c22; padding: 10px 18px; border-radius: 8px; font-size: 14px; font-weight: 700; color: #fff; cursor: pointer;">
+                        Spot tutorial</div>
+                </div>
+            </div>
+        </div>
+
+
+
+        <!-- Navigation Bar -->
+        <nav class="bottom-nav">
+            <a href="index.html" class="nav-item">
+                <i class="ri-home-5-line nav-icon"></i>
+                <span>Home</span>
+            </a>
+            <a href="market.html" class="nav-item">
+                <i class="ri-bar-chart-fill nav-icon"></i>
+                <span>Markets</span>
+            </a>
+            <a href="trade.html" class="nav-item active">
+                <i class="ri-arrow-left-right-line nav-icon"></i>
+                <span>Trade</span>
+            </a>
+            <a href="#" class="nav-item">
+                <i class="ri-file-text-line nav-icon"></i>
+                <span>Futures</span>
+            </a>
+            <a href="assets.html" class="nav-item">
+                <i class="ri-wallet-3-line nav-icon"></i>
+                <span>Assets</span>
+            </a>
+        </nav>
+
+        <!-- Order Type Modal -->
+        <div class="modal-overlay" id="order-type-modal">
+            <div class="modal-content">
+                <div class="modal-handle-bar"></div>
+                <div class="modal-title">Order type</div>
+                <div class="type-list" id="type-list-container">
+                    <div class="type-item active" data-val="Limit">Limit <i class="ri-check-line"></i></div>
+                    <div class="type-item" data-val="Market">Market <i class="ri-check-line"></i></div>
+                    <div class="type-item" data-val="TP/SL">TP/SL <i class="ri-check-line"></i></div>
+                    <div class="type-item" data-val="Advanced limit">Advanced limit <i class="ri-check-line"></i></div>
+                    <div class="type-item" data-val="OCO">OCO <i class="ri-check-line"></i></div>
+                    <div class="type-item" data-val="Trigger">Trigger <i class="ri-check-line"></i></div>
+                    <div class="type-item" data-val="Trailing stop">Trailing stop <i class="ri-check-line"></i></div>
+                    <div class="type-item" data-val="Iceberg">Iceberg <i class="ri-check-line"></i></div>
+                    <div class="type-item" data-val="TWAP">TWAP <i class="ri-check-line"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Simulation for the USER -->
+    <script>
+        // Initialize mock available balance
+        let availableBalance = 14500.50; // Example USDT balance
+        const priceEl = document.getElementById('ticker-val');
+        const askEl = document.getElementById('ob-target');
+        const priceInput = document.getElementById('sim-price');
+        const qtyInput = document.querySelector('input[placeholder="Quantity"]');
+        const totalInput = document.querySelector('input[placeholder="Total"]');
+        const availEl = document.querySelector('.avail-row span:nth-child(2)');
+        const buyBtn = document.querySelector('.buy-action-btn');
+        const switchBtns = document.querySelectorAll('.switch-btn');
+        const sliderDots = document.querySelectorAll('.sd-dot');
+
+        function init() {
+            // Set initial available balance display
+            availEl.innerHTML = `${availableBalance.toFixed(2)} USDT <i class="ri-add-box-fill plus-box" style="cursor: pointer;"></i>`;
+
+            // Run live price simulation
+            runLive();
+
+            // Slider Interaction
+            sliderDots.forEach((dot, index) => {
+                dot.addEventListener('click', () => {
+                    // Update UI
+                    sliderDots.forEach(d => d.classList.remove('active'));
+                    for (let i = 0; i <= index; i++) {
+                        sliderDots[i].classList.add('active'); // Activate all up to clicked
+                    }
+
+                    // Calculate Percentage (0, 25, 50, 75, 100)
+                    const percentages = [0, 0.25, 0.50, 0.75, 1.0];
+                    const percent = percentages[index];
+
+                    // Update Quantity based on Price and Available Balance
+                    const currentPrice = parseFloat(priceInput.value) || 0;
+                    if (currentPrice > 0) {
+                        const maxTotal = availableBalance * percent;
+                        const calcQty = maxTotal / currentPrice;
+                        qtyInput.value = calcQty.toFixed(6);
+                        totalInput.value = maxTotal.toFixed(2);
+                    }
+                });
+            });
+
+            // Buy/Sell Toggle
+            switchBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    switchBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+
+                    const isBuy = btn.classList.contains('buy');
+                    if (isBuy) {
+                        buyBtn.innerText = 'Buy BTC';
+                        buyBtn.style.background = 'var(--accent-teal)';
+                    } else {
+                        buyBtn.innerText = 'Sell BTC';
+                        buyBtn.style.background = 'var(--accent-red)';
+                    }
+                });
+            });
+
+            // Input Listeners for calculation
+            const updateCalc = () => {
+                const p = parseFloat(priceInput.value) || 0;
+                const q = parseFloat(qtyInput.value) || 0;
+                if (p && q) {
+                    totalInput.value = (p * q).toFixed(2);
+                }
+            };
+            priceInput.addEventListener('input', updateCalc);
+            qtyInput.addEventListener('input', updateCalc);
+
+            // --- ALL NEW BUTTON INTERACTIVITY ---
+
+            // 1. Top Tabs
+            const topTabs = document.querySelectorAll('.top-tab');
+            topTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    topTabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                });
+            });
+
+            // 2. Order Tabs
+            const ordTabs = document.querySelectorAll('.ord-tab');
+            ordTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    ordTabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                });
+            });
+
+            // 3. Order Book Row Click
+            const obRows = document.querySelectorAll('.ob-line');
+            obRows.forEach(row => {
+                row.style.cursor = 'pointer';
+                row.addEventListener('click', function () {
+                    const priceSpan = this.querySelector('.price-ask, .price-bid');
+                    if (priceSpan) {
+                        const price = priceSpan.innerText.replace(/,/g, '');
+                        priceInput.value = price;
+                        updateCalc();
+                        // Visual feedback
+                        this.style.opacity = '0.5';
+                        setTimeout(() => { this.style.opacity = '1'; }, 150);
+                    }
+                });
+            });
+
+            // 4. Buy Button Action
+            buyBtn.addEventListener('click', () => {
+                const p = parseFloat(priceInput.value) || 0;
+                const q = parseFloat(qtyInput.value) || 0;
+
+                if (p <= 0 || q <= 0) {
+                    alert('Please enter a valid price and quantity.');
+                    return;
+                }
+
+                // Simulate processing
+                const originalText = buyBtn.innerText;
+                const isBuy = buyBtn.classList.contains('buy') || buyBtn.style.background.includes('teal') || buyBtn.innerText.includes('Buy');
+
+                buyBtn.innerText = 'Processing...';
+                buyBtn.disabled = true;
+                buyBtn.style.opacity = '0.7';
+
+                setTimeout(() => {
+                    buyBtn.innerText = 'Success';
+                    setTimeout(() => {
+                        buyBtn.innerText = originalText;
+                        buyBtn.disabled = false;
+                        buyBtn.style.opacity = '1';
+                        alert(`Successfully ${isBuy ? 'bought' : 'sold'} BTC!`);
+                    }, 500);
+                }, 800);
+            });
+
+            // 5. Chart Footer
+            const chartFooter = document.querySelector('.chart-footer-strip');
+            if (chartFooter) {
+                chartFooter.style.cursor = 'pointer';
+                chartFooter.addEventListener('click', () => {
+                    window.location.href = 'charts.html';
+                });
+            }
+
+            // 6. Order Type Selector
+            const typeSelector = document.getElementById('order-type-selector');
+            const typeText = document.getElementById('order-type-text');
+            const typeModal = document.getElementById('order-type-modal');
+            const typeItems = document.querySelectorAll('.type-item');
+
+            if (typeSelector && typeText && typeModal) {
+                // Open Modal
+                typeSelector.addEventListener('click', () => {
+                    typeModal.classList.add('show');
+                });
+
+                // Close Modal on overlay click
+                typeModal.addEventListener('click', (e) => {
+                    if (e.target === typeModal) {
+                        typeModal.classList.remove('show');
+                    }
+                });
+
+                // Select Item
+                typeItems.forEach(item => {
+                    item.addEventListener('click', () => {
+                        // Update Active State
+                        typeItems.forEach(t => t.classList.remove('active'));
+                        item.classList.add('active');
+
+                        // Update Main UI Text
+                        const val = item.getAttribute('data-val');
+                        typeText.innerText = val;
+
+                        // Close Modal
+                        typeModal.classList.remove('show');
+                    });
+                });
+            }
+
+            // 7. Secondary Actions
+            const secBtns = document.querySelectorAll('.action-btn-secondary');
+            secBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    // Just a visual feedback
+                    btn.style.opacity = '0.5';
+                    setTimeout(() => btn.style.opacity = '1', 200);
+                });
+            });
+
+            // 8. Cancel All
+            const cancelBtn = document.querySelector('.cancel-pill');
+            if (cancelBtn) {
+                cancelBtn.style.cursor = 'pointer';
+                cancelBtn.addEventListener('click', () => {
+                    alert('All open orders cancelled.');
+                });
+            }
+        }
+
+        function runLive() {
+            setInterval(() => {
+                const current = parseFloat(priceEl.innerText.replace(',', '')) || 91150.00;
+                const jump = (Math.random() - 0.5) * 8;
+                const updated = (current + jump).toFixed(2);
+
+                priceEl.innerText = updated;
+                askEl.innerText = updated;
+                // Only update input if user hasn't focused it? For simplicity, we keep it live or static. 
+                // Let's keep the price input static for editing or just minor updates to avoid annoying the user.
+                // inputEl.value = (parseFloat(updated) + 4.15).toFixed(2); 
+            }, 1800);
+        }
+
+        window.addEventListener('load', init);
+    </script>
+
+</body>
+
+</html>
